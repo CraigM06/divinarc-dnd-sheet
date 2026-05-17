@@ -1,0 +1,2066 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>D&D 5e Character Sheet (DivineArc)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep:     #0c0b09;
+      --bg-surface:  #131210;
+      --bg-card:     #1a1814;
+      --bg-raised:   #221f1a;
+      --border:      #2e2920;
+      --border-gold: #4a3d1a;
+      --gold-dim:    #b89040;
+      --gold:        #c9a84c;
+      --gold-bright: #e0be6a;
+      --gold-pale:   #d4b870;
+      --green-dark:  #1a2e1a;
+      --green:       #2d5a2d;
+      --green-bright:#4a8a4a;
+      --text:        #e8e0d0;
+      --text-muted:  #b0a080;
+      --text-dim:    #6a5e4a;
+      --red:         #cc4444;
+      --red-dark:    #3a1a1a;
+      --blue:        #4a7aaa;
+      --blue-dark:   #0a1a2a;
+      --purple:      #8a5aaa;
+      --font-title:  'Cinzel', 'Georgia', serif;
+      --font-body:   'Crimson Text', 'Georgia', serif;
+    }
+    * { box-sizing: border-box; }
+    body { background: var(--bg-deep); color: var(--text); font-family: var(--font-body); padding: 0; margin: 0; font-size: 14px; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    #top-bar { background: var(--bg-surface); padding: 6px 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--border-gold); flex-shrink: 0; gap: 10px; }
+    #status { font-size: 10px; color: var(--text-dim); font-family: var(--font-title); letter-spacing: 0.5px; }
+    #char-select-wrap { display: flex; gap: 8px; align-items: center; }
+    #char-select-wrap .custom-select { min-width: 220px; }
+    #char-select-wrap .custom-select-trigger { font-size: 12px; padding: 5px 26px 5px 10px; }
+    #adv-bar { background: var(--bg-surface); border-bottom: 1px solid var(--border); padding: 5px 14px; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    #adv-bar span { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1.5px; white-space: nowrap; font-family: var(--font-title); }
+    .adv-btn { flex: 1; padding: 5px 6px; border: 1px solid var(--border); border-radius: 3px; cursor: pointer; font-size: 11px; font-weight: bold; text-align: center; background: var(--bg-card); color: var(--text-muted); transition: all 0.15s; font-family: var(--font-title); letter-spacing: 0.5px; }
+    .adv-btn:hover { border-color: var(--gold-dim); color: var(--gold); }
+    .adv-btn.active-disadv { background: var(--red-dark); border-color: var(--red); color: var(--red); }
+    .adv-btn.active-normal { background: var(--blue-dark); border-color: var(--blue); color: var(--blue); }
+    .adv-btn.active-adv    { background: var(--green-dark); border-color: var(--green-bright); color: var(--green-bright); }
+    #rest-bar { background: var(--bg-surface); border-bottom: 1px solid var(--border); padding: 5px 14px; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    #rest-bar span { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1.5px; white-space: nowrap; font-family: var(--font-title); }
+    .rest-btn { flex: 1; padding: 5px 6px; border: 1px solid var(--border); border-radius: 3px; cursor: pointer; font-size: 11px; font-weight: bold; text-align: center; background: var(--bg-card); color: var(--text-muted); font-family: var(--font-title); letter-spacing: 0.5px; }
+    .rest-btn.short { border-color: var(--border); color: var(--text-dim); cursor: not-allowed; background: var(--bg-surface); opacity: 0.5; }
+    .rest-btn.long  { border-color: var(--green); color: var(--green-bright); background: var(--green-dark); }
+    .rest-btn.long:hover { border-color: var(--green-bright); background: #1e3a1e; }
+    #tabs { display: flex; background: var(--bg-surface); border-bottom: 2px solid var(--border-gold); flex-shrink: 0; }
+    .tab { flex: 1; padding: 10px 4px; text-align: center; font-size: 11px; color: var(--text-muted); cursor: pointer; border-bottom: 3px solid transparent; line-height: 1.4; font-family: var(--font-title); letter-spacing: 0.5px; transition: all 0.15s; }
+    .tab:hover { color: var(--gold); background: rgba(201,168,76,0.05); }
+    .tab.active { color: var(--gold-bright); border-bottom-color: var(--gold); background: rgba(201,168,76,0.08); }
+    #content { padding: 14px 16px; overflow-y: auto; flex: 1; overflow-x: visible; }
+    .section-title { color: var(--gold); font-size: 11px; text-transform: uppercase; letter-spacing: 2px; margin: 18px 0 8px 0; border-bottom: 1px solid var(--border-gold); padding-bottom: 5px; font-family: var(--font-title); font-weight: 600; }
+    .section-title:first-child { margin-top: 4px; }
+    .section-title.clickable { cursor: pointer; }
+    .section-title.clickable:hover { color: var(--gold-bright); }
+    .field-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
+    .field-row label { font-size: 10px; color: var(--text-muted); min-width: 82px; font-family: var(--font-title); letter-spacing: 0.5px; text-transform: uppercase; }
+    .field-row input, .field-row select, .field-row textarea { flex: 1; background: var(--bg-card); border: 1px solid var(--border); color: var(--text); padding: 6px 8px; border-radius: 3px; font-size: 13px; font-family: var(--font-body); }
+    .field-row textarea { resize: vertical; min-height: 60px; }
+    .field-row input:focus, .field-row select:focus, .field-row textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 1px rgba(201,168,76,0.2); }
+    .bio-field { margin-bottom: 12px; }
+    .bio-field label { font-size: 10px; color: var(--gold-dim); text-transform: uppercase; letter-spacing: 1.5px; display: block; margin-bottom: 5px; font-family: var(--font-title); }
+    .bio-field textarea { width: 100%; background: var(--bg-card); border: 1px solid var(--border); color: var(--text); padding: 8px 10px; border-radius: 3px; font-size: 13px; resize: vertical; min-height: 60px; font-family: var(--font-body); line-height: 1.6; }
+    .bio-field textarea:focus { outline: none; border-color: var(--gold); }
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat-box { background: var(--bg-card); border: 1px solid var(--border-gold); border-radius: 4px; padding: 8px 6px; text-align: center; }
+    .stat-box label { font-size: 9px; color: var(--gold-dim); text-transform: uppercase; letter-spacing: 1px; display: block; margin-bottom: 3px; font-family: var(--font-title); }
+    .stat-box .stat-mod { font-size: 18px; font-weight: 700; color: var(--gold); font-family: var(--font-title); }
+    .stat-box .stat-controls { display: flex; align-items: center; justify-content: center; gap: 3px; margin-top: 3px; }
+    .stat-box .stat-controls button { background: var(--bg-raised); color: var(--text-muted); border: 1px solid var(--border); width: 20px; height: 20px; border-radius: 3px; cursor: pointer; font-size: 12px; padding: 0; line-height: 20px; }
+    .stat-box .stat-controls button:hover { background: var(--gold); color: var(--bg-deep); }
+    .stat-box .stat-controls input { width: 38px; text-align: center; background: var(--bg-surface); border: 1px solid var(--border); color: var(--text); border-radius: 3px; font-size: 13px; font-weight: bold; padding: 2px 0; font-family: var(--font-body); display: block; margin: 0 auto; }
+    /* Remove number input spinners globally */
+    input[type=number]::-webkit-outer-spin-button,
+    input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+    .hp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .hp-box { background: var(--bg-card); border: 1px solid var(--border-gold); border-radius: 4px; padding: 10px 8px; text-align: center; }
+    .hp-box label { font-size: 9px; color: var(--gold-dim); text-transform: uppercase; letter-spacing: 1px; display: block; margin-bottom: 5px; font-family: var(--font-title); }
+    .hp-box .hp-controls { display: flex; align-items: center; justify-content: center; gap: 3px; }
+    .hp-controls button { background: var(--bg-raised); color: var(--text-muted); border: 1px solid var(--border); width: 22px; height: 22px; border-radius: 3px; cursor: pointer; font-size: 13px; padding: 0; line-height: 22px; }
+    .hp-controls button:hover { background: var(--gold); color: var(--bg-deep); }
+    .hp-box .hp-controls input { width: 48px; text-align: center; background: var(--bg-surface); border: 1px solid var(--border); color: var(--gold); border-radius: 3px; font-size: 18px; font-weight: bold; padding: 2px 0; font-family: var(--font-title); }
+    .hd-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 8px; }
+    .hd-box { background: var(--bg-card); border: 1px solid var(--border-gold); border-radius: 4px; padding: 10px; display: grid; grid-template-rows: auto auto auto auto auto; gap: 6px; }
+    .hd-box label { font-size: 9px; color: var(--gold-dim); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0; font-family: var(--font-title); }
+    .hd-type-row { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 32px; }
+    .hd-remaining { font-size: 10px; color: var(--text-muted); text-align: center; }
+    .hd-type { font-size: 16px; font-weight: bold; color: var(--gold); text-align: center; margin-bottom: 2px; font-family: var(--font-title); }
+    .hd-controls { display: flex; align-items: center; justify-content: center; gap: 3px; }
+    .hd-controls button { background: var(--bg-raised); color: var(--text-muted); border: 1px solid var(--border); width: 22px; height: 22px; border-radius: 3px; cursor: pointer; font-size: 13px; padding: 0; line-height: 22px; }
+    .hd-controls button:hover { background: var(--gold); color: var(--bg-deep); }
+    .hd-controls input { width: 36px; text-align: center; background: var(--bg-surface); border: 1px solid var(--border); color: var(--gold); border-radius: 3px; font-size: 13px; font-weight: bold; padding: 2px 0; font-family: var(--font-title); }
+    .hd-roll-btn { background: var(--gold); color: var(--bg-deep); border: none; border-radius: 3px; cursor: pointer; font-size: 11px; font-weight: bold; padding: 5px 8px; width: 100%; font-family: var(--font-title); letter-spacing: 0.5px; }
+    .hd-roll-btn:hover { background: var(--gold-bright); }
+    .hd-extra-row { display: flex; gap: 4px; align-items: center; margin-top: 4px; }
+    .hd-extra-row select, .hd-extra-row input { background: #2a2a4a; border: 1px solid #333; color: #e0e0e0; border-radius: 3px; font-size: 12px; padding: 3px 5px; }
+    .hd-extra-row select { width: 70px; }
+    .hd-extra-row input { width: 44px; text-align: center; }
+    .ac-section { background: var(--bg-card); border: 1px solid var(--border-gold); border-radius: 6px; padding: 14px; margin-bottom: 12px; }
+    .ac-total-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .ac-total-box { background: var(--bg-surface); border: 1px solid var(--border-gold); border-radius: 6px; padding: 10px 16px; text-align: center; min-width: 75px; }
+    .ac-total-box label { font-size: 9px; color: var(--gold-dim); text-transform: uppercase; letter-spacing: 1px; display: block; margin-bottom: 4px; font-family: var(--font-title); }
+    .ac-total-val { font-size: 32px; font-weight: 700; color: var(--gold); line-height: 1; font-family: var(--font-title); }
+    .ac-breakdown { font-size: 11px; color: var(--text-muted); flex: 1; line-height: 1.7; font-family: var(--font-body); }
+    .ac-slot { border: 1px solid var(--border); border-radius: 4px; padding: 10px; margin-bottom: 8px; background: var(--bg-surface); }
+    .ac-slot:last-child { margin-bottom: 0; }
+    .ac-slot-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .ac-slot-title { font-size: 10px; color: var(--gold); text-transform: uppercase; font-weight: bold; font-family: var(--font-title); letter-spacing: 1px; }
+    .ac-slot-name { font-size: 13px; color: var(--text); font-family: var(--font-body); }
+    .ac-slot-empty { font-size: 11px; color: var(--text-dim); font-style: italic; }
+    .ac-slot-fields { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+    .ac-slot-fields label { font-size: 10px; color: #888; }
+    .ac-slot-fields input { background: #1a1a2e; border: 1px solid #444; color: #e0e0e0; border-radius: 3px; font-size: 12px; text-align: center; padding: 3px 5px; width: 50px; }
+    .ac-slot-fields input:focus { outline: none; border-color: #c9a84c; }
+    .ac-formula-row { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
+    .ac-formula-row label { font-size: 10px; color: #888; white-space: nowrap; }
+    .ac-formula-row select { flex: 1; background: #2a2a4a; border: 1px solid #333; color: #e0e0e0; padding: 4px 6px; border-radius: 3px; font-size: 12px; }
+    .badge-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+    .badge { background: var(--bg-card); border: 1px solid var(--border-gold); border-radius: 4px; padding: 8px 8px; text-align: center; flex: 1; min-width: 55px; }
+    .badge label { font-size: 9px; color: var(--gold-dim); text-transform: uppercase; letter-spacing: 1px; display: block; margin-bottom: 4px; font-family: var(--font-title); }
+    .badge input { width: 100%; text-align: center; background: transparent; border: none; border-bottom: 1px solid var(--border-gold); color: var(--text); font-size: 15px; font-weight: bold; padding: 2px 0; font-family: var(--font-title); }
+    .badge input:focus { outline: none; border-bottom-color: var(--gold); }
+    .badge .badge-val { font-size: 18px; font-weight: 700; color: var(--gold); font-family: var(--font-title); }
+    .badge.clickable { cursor: pointer; }
+    .badge.clickable:hover { background: var(--bg-raised); border-color: var(--gold-dim); }
+    .inspiration-btn { background: var(--bg-card); border: 2px solid var(--border); border-radius: 4px; padding: 8px 8px; cursor: pointer; text-align: center; flex: 1; user-select: none; transition: all 0.15s; }
+    .inspiration-btn.active { border-color: var(--gold); background: rgba(201,168,76,0.1); }
+    .inspiration-btn label { font-size: 9px; color: var(--gold-dim); text-transform: uppercase; letter-spacing: 1px; display: block; cursor: pointer; font-family: var(--font-title); margin-bottom: 3px; }
+    .inspiration-btn .insp-icon { font-size: 14px; font-weight: bold; color: var(--gold); font-family: var(--font-title); }
+    .save-table { width: 100%; border-collapse: collapse; margin-bottom: 4px; }
+    .save-table th { font-size: 9px; color: var(--gold-dim); text-transform: uppercase; padding: 4px 6px; text-align: left; font-weight: normal; border-bottom: 1px solid var(--border-gold); font-family: var(--font-title); letter-spacing: 1px; }
+    .save-table th.center { text-align: center; } .save-table th.right { text-align: right; }
+    .save-table td { padding: 5px 6px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .save-table tr:last-child td { border-bottom: none; }
+    .save-table input[type="checkbox"] { width: 13px; height: 13px; cursor: pointer; accent-color: #c9a84c; display: block; margin: 0 auto; }
+    .save-name { font-size: 13px; cursor: pointer; color: var(--text); font-family: var(--font-body); }
+    .save-name:hover { color: var(--gold); text-decoration: underline; }
+    .save-addmod input { width: 48px; background: var(--bg-surface); border: 1px solid var(--border); color: var(--text); border-radius: 3px; font-size: 11px; text-align: center; padding: 2px 3px; font-family: var(--font-body); }
+    .save-addmod input:focus { outline: none; border-color: var(--gold); }
+    .save-total { font-size: 13px; font-weight: bold; color: var(--gold); text-align: right; font-family: var(--font-title); }
+    .skill-table { width: 100%; border-collapse: collapse; margin-bottom: 4px; }
+    .skill-table th { font-size: 9px; color: var(--gold-dim); text-transform: uppercase; padding: 4px 6px; text-align: left; font-weight: normal; border-bottom: 1px solid var(--border-gold); font-family: var(--font-title); letter-spacing: 1px; }
+    .skill-table th.center { text-align: center; } .skill-table th.right { text-align: right; }
+    .skill-table td { padding: 5px 6px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .skill-table tr:last-child td { border-bottom: none; }
+    .skill-table input[type="checkbox"] { width: 13px; height: 13px; cursor: pointer; accent-color: #c9a84c; display: block; margin: 0 auto; }
+    .skill-name { font-size: 13px; cursor: pointer; color: var(--text); }
+    .skill-name:hover { color: var(--gold); text-decoration: underline; }
+    .skill-ability { font-size: 10px; color: var(--text-muted); text-align: center; font-family: var(--font-title); }
+    .skill-addmod input { width: 48px; background: var(--bg-surface); border: 1px solid var(--border); color: var(--text); border-radius: 3px; font-size: 11px; text-align: center; padding: 2px 0; font-family: var(--font-body); display: block; margin: 0 auto; }
+
+    .skill-addmod input:focus { outline: none; border-color: var(--gold); }
+    .skill-total { font-size: 13px; font-weight: bold; color: var(--gold); text-align: right; font-family: var(--font-title); }
+    .inv-search-wrap { position: relative; margin-bottom: 8px; }
+    .inv-search-wrap input { width: 100%; background: var(--bg-card); border: 1px solid var(--border-gold); color: var(--text); padding: 8px 12px; border-radius: 4px; font-size: 13px; font-family: var(--font-body); }
+    .inv-search-wrap input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 1px rgba(201,168,76,0.2); }
+    .inv-spinner { font-size: 10px; color: #888; margin-top: 3px; min-height: 14px; }
+
+    .inv-dropdown-item { padding: 8px 12px; cursor: pointer; font-size: 13px; border-bottom: 1px solid var(--border); font-family: var(--font-body); color: var(--text); }
+    .inv-dropdown-item:last-child { border-bottom: none; }
+    .inv-dropdown-item:hover { background: var(--bg-raised); color: var(--gold); }
+    .inv-dropdown-empty { padding: 8px 12px; font-size: 12px; color: var(--text-dim); font-style: italic; }
+    .inv-table { width: 100%; border-collapse: collapse; margin-bottom: 4px; }
+    .inv-table th { font-size: 9px; color: var(--gold-dim); text-transform: uppercase; padding: 4px 4px; font-weight: normal; border-bottom: 1px solid var(--border-gold); text-align: left; font-family: var(--font-title); letter-spacing: 1px; }
+    .inv-table td { padding: 5px 4px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .inv-table td:first-child input { text-align: center; }
+    .inv-table td:nth-child(4) input { text-align: center; }
+    .inv-table td:last-child { text-align: right; white-space: nowrap; width: 1%; }
+    .inv-table tr:last-child td { border-bottom: none; }
+    .inv-table input { background: var(--bg-surface); border: 1px solid var(--border); color: var(--text); padding: 3px 4px; border-radius: 3px; font-size: 11px; width: 100%; font-family: var(--font-body); }
+    .inv-table input:focus { outline: none; border-color: var(--gold); }
+    .inv-tag { display: inline-block; font-size: 9px; padding: 1px 5px; border-radius: 3px; text-transform: uppercase; font-weight: bold; }
+    .inv-tag.weapon { background: rgba(201,168,76,0.1); color: var(--gold); border: 1px solid var(--border-gold); }
+    .inv-tag.armor  { background: var(--blue-dark); color: var(--blue); border: 1px solid #1a4a7a; }
+    .inv-tag.misc   { background: #1e1e3a; color: #888; border: 1px solid #333; }
+    .feat-card { background: var(--bg-card); border: 1px solid var(--border-gold); border-radius: 4px; padding: 10px; margin-bottom: 8px; }
+    .feat-card input, .feat-card textarea { background: var(--bg-surface); border: 1px solid var(--border); color: var(--text); padding: 5px 8px; border-radius: 3px; font-size: 13px; width: 100%; margin-bottom: 5px; font-family: var(--font-body); }
+    .feat-card textarea { resize: vertical; min-height: 50px; line-height: 1.6; }
+    .feat-card input:focus, .feat-card textarea:focus { outline: none; border-color: var(--gold); }
+    .feat-row { display: flex; gap: 4px; margin-bottom: 4px; align-items: center; }
+    .feat-row input { margin-bottom: 0; }
+    .resource-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 4px; padding: 8px 10px; margin-bottom: 6px; display: grid; grid-template-columns: 1fr 50px 50px auto 28px; gap: 6px; align-items: center; }
+    .resource-card input { background: var(--bg-surface); border: 1px solid var(--border); color: var(--text); padding: 4px 6px; border-radius: 3px; font-size: 12px; width: 100%; text-align: center; font-family: var(--font-body); }
+    .resource-card input:first-child { text-align: left; }
+    .resource-card input:focus { outline: none; border-color: var(--gold); }
+    .weapon-card { background: var(--bg-card); border: 1px solid var(--border-gold); border-radius: 6px; padding: 14px; margin-bottom: 10px; overflow: visible; }
+    .weapon-name-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .weapon-name { font-weight: 700; font-size: 15px; color: var(--gold-pale); font-family: var(--font-title); }
+    .weapon-edit-row { display: flex; gap: 6px; margin-bottom: 5px; align-items: center; flex-wrap: wrap; }
+    .weapon-edit-row label { font-size: 10px; color: var(--text-muted); min-width: 72px; font-family: var(--font-title); letter-spacing: 0.5px; }
+    .weapon-edit-row select, .weapon-edit-row input { flex: 1; background: var(--bg-surface); border: 1px solid var(--border); color: var(--text); padding: 4px 6px; border-radius: 3px; font-size: 12px; min-width: 55px; font-family: var(--font-body); }
+    .weapon-edit-row select:focus, .weapon-edit-row input:focus { outline: none; border-color: var(--gold); }
+    .weapon-divider { border: none; border-top: 1px solid var(--border-gold); margin: 10px 0; }
+    .weapon-section-label { font-size: 9px; color: var(--gold-dim); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 6px; font-family: var(--font-title); }
+    .weapon-props { font-size: 11px; color: var(--text-dim); font-style: italic; margin-bottom: 6px; }
+    .roll-buttons { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+    .dmg-mod-section { background: var(--bg-card); border: 1px solid var(--border-gold); border-radius: 6px; padding: 12px; margin-bottom: 10px; }
+    .dmg-mod-card { display: grid; grid-template-columns: 28px 1fr 60px 80px 28px; gap: 5px; align-items: center; margin-bottom: 5px; }
+    .dmg-mod-card:last-child { margin-bottom: 0; }
+    .dmg-mod-card input[type="checkbox"] { width: 15px; height: 15px; cursor: pointer; accent-color: var(--gold); }
+    .dmg-mod-card input[type="text"] { background: var(--bg-surface); border: 1px solid var(--border); color: var(--text); padding: 4px 6px; border-radius: 3px; font-size: 12px; width: 100%; font-family: var(--font-body); }
+    .dmg-mod-card input[type="text"]:focus { outline: none; border-color: var(--gold); }
+    .dmg-mod-card select { background: #1a1a2e; border: 1px solid #444; color: #e0e0e0; padding: 3px 4px; border-radius: 3px; font-size: 11px; width: 100%; }
+    .dmg-mod-header { display: grid; grid-template-columns: 28px 1fr 60px 80px 28px; gap: 5px; margin-bottom: 4px; }
+    .dmg-mod-header span { font-size: 9px; color: #666; text-transform: uppercase; }
+    .last-roll-display { margin-top: 12px; font-size: 14px; font-weight: bold; min-height: 20px; padding: 8px 12px; border-radius: 4px; background: var(--bg-card); border: 1px solid var(--border); font-family: var(--font-title); }
+    .last-roll-display.normal { color: var(--text); }
+    .last-roll-display.nat20  { color: #44cc44; border: 1px solid #44cc44; text-shadow: 0 0 8px rgba(68,204,68,0.4); }
+    .last-roll-display.nat1   { color: var(--red); border: 1px solid var(--red); text-shadow: 0 0 8px rgba(204,68,68,0.4); }
+    #crit-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 9999; opacity: 0; transition: opacity 0.15s ease; }
+    #crit-overlay.show { opacity: 1; }
+    #crit-overlay.fade { opacity: 0; transition: opacity 0.6s ease; }
+    .crit-banner { padding: 18px 32px; border-radius: 6px; font-size: 30px; font-weight: bold; letter-spacing: 3px; text-align: center; text-transform: uppercase; box-shadow: 0 0 40px 8px currentColor; font-family: var(--font-title); }
+    .crit-banner.nat20 { background: #0a2a0a; color: #44ff44; border: 2px solid #44ff44; }
+    .crit-banner.nat1  { background: #2a0a0a; color: #ff4444; border: 2px solid #ff4444; }
+    .delete-confirm { background: var(--red-dark); border: 1px solid #553333; border-radius: 4px; padding: 6px 10px; margin-top: 4px; display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+    .delete-confirm span { font-size: 12px; color: #cc8888; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--font-body); }
+
+    /* ── SPELL STYLES ── */
+    .spell-meta-bar { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .spell-meta-box { background: var(--bg-card); border: 1px solid var(--border-gold); border-radius: 4px; padding: 8px 12px; text-align: center; flex: 1; min-width: 60px; }
+    .spell-meta-box label { font-size: 9px; color: var(--gold-dim); text-transform: uppercase; letter-spacing: 1px; display: block; margin-bottom: 4px; font-family: var(--font-title); }
+    .spell-meta-box .val { font-size: 20px; font-weight: 700; color: var(--gold); font-family: var(--font-title); }
+
+    .conc-tracker { background: var(--blue-dark); border: 1px solid var(--blue); border-radius: 6px; padding: 10px 14px; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
+    .conc-tracker.empty { background: var(--bg-card); border-color: var(--border); }
+    .conc-tracker .conc-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; white-space: nowrap; font-family: var(--font-title); letter-spacing: 1px; }
+    .conc-tracker .conc-spell { font-size: 14px; font-weight: bold; color: var(--blue); flex: 1; font-family: var(--font-title); }
+    .conc-tracker .conc-none { font-size: 12px; color: var(--text-dim); flex: 1; font-style: italic; }
+
+    /* Spell slot rows */
+    .slot-section { margin-bottom: 10px; }
+    .slot-row { display: grid; grid-template-columns: 70px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .slot-max-controls { display: flex; align-items: center; gap: 3px; }
+    .slot-max-controls button { background: var(--bg-raised); color: var(--text-muted); border: 1px solid var(--border); width: 18px; height: 18px; border-radius: 3px; cursor: pointer; font-size: 11px; padding: 0; line-height: 18px; }
+    .slot-max-controls button:hover { background: var(--gold); color: var(--bg-deep); }
+    .slot-row:last-child { border-bottom: none; }
+    .slot-label { font-size: 11px; color: var(--gold); font-weight: bold; font-family: var(--font-title); }
+    .slot-pips { display: flex; gap: 4px; flex-wrap: wrap; }
+    .slot-pip { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--green); background: var(--green-dark); cursor: pointer; transition: all 0.15s; }
+    .slot-pip.used { background: var(--bg-surface); border-color: var(--border); }
+    .slot-pip:hover { border-color: var(--green-bright); }
+    .slot-max-input { width: 36px; text-align: center; background: var(--bg-surface); border: 1px solid var(--border); color: var(--gold); border-radius: 3px; font-size: 13px; font-weight: bold; padding: 2px 0; font-family: var(--font-title); }
+    .slot-max-input:focus { outline: none; border-color: var(--gold); }
+
+    /* Pact magic */
+    .pact-section { background: var(--bg-surface); border: 1px solid var(--purple); border-radius: 6px; padding: 12px; margin-bottom: 12px; }
+    .pact-title { font-size: 11px; color: var(--purple); text-transform: uppercase; font-weight: bold; margin-bottom: 8px; font-family: var(--font-title); letter-spacing: 1px; }
+    .pact-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .pact-row label { font-size: 10px; color: #888; }
+    .pact-row input { background: #2a2a4a; border: 1px solid #6a2a6a; color: #e0e0e0; border-radius: 3px; font-size: 12px; padding: 3px 6px; width: 50px; text-align: center; }
+    .pact-pips { display: flex; gap: 4px; flex: 1; }
+    .pact-pip { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--purple); background: rgba(138,90,170,0.15); cursor: pointer; }
+    .pact-pip.used { background: var(--bg-surface); border-color: var(--border); }
+
+    /* Extra slots */
+    .extra-slot-row { display: grid; grid-template-columns: 1fr 80px 28px; gap: 6px; align-items: center; margin-bottom: 5px; }
+    .extra-slot-row input { background: #2a2a4a; border: 1px solid #333; color: #e0e0e0; padding: 4px 6px; border-radius: 3px; font-size: 12px; width: 100%; }
+    .extra-slot-row input:focus { outline: none; border-color: #c9a84c; }
+
+    /* Spell level section */
+    .spell-level-section { margin-bottom: 10px; }
+    .spell-level-header { display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 8px 12px; background: var(--bg-raised); border: 1px solid var(--border-gold); border-radius: 4px; margin-bottom: 6px; user-select: none; }
+    .spell-level-header:hover { background: var(--bg-card); border-color: var(--gold-dim); }
+    .spell-level-title { font-size: 11px; font-weight: bold; color: var(--gold); text-transform: uppercase; flex: 1; font-family: var(--font-title); letter-spacing: 1px; }
+    .spell-level-slots { font-size: 10px; color: #888; }
+    .spell-level-chevron { font-size: 10px; color: #666; }
+    .spell-level-body { display: none; }
+    .spell-level-body.open { display: block; }
+
+    /* Spell search */
+    .spell-search-wrap { position: relative; margin-bottom: 8px; }
+    .spell-search-wrap input { width: 100%; background: var(--bg-card); border: 1px solid var(--border-gold); color: var(--text); padding: 7px 10px; border-radius: 4px; font-size: 13px; font-family: var(--font-body); }
+    .spell-search-wrap input:focus { outline: none; border-color: var(--gold); }
+    .spell-dropdown { position: fixed; z-index: 9000; background: #2a2a4a; border: 1px solid #555; border-radius: 4px; max-height: 180px; overflow-y: auto; min-width: 200px; }
+    .inv-dropdown { position: fixed; z-index: 9000; background: #2a2a4a; border: 1px solid #555; border-radius: 4px; max-height: 220px; overflow-y: auto; min-width: 200px; }
+    .spell-dropdown-item { padding: 6px 10px; cursor: pointer; font-size: 12px; border-bottom: 1px solid #333; }
+    .spell-dropdown-item:hover { background: #3a3a5a; }
+    .spell-dropdown-empty { padding: 6px 10px; font-size: 12px; color: #666; font-style: italic; }
+
+    /* Spell card */
+    .spell-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; padding: 12px; margin-bottom: 8px; }
+    .spell-card.conc-active { border-color: var(--blue); }
+    .spell-card-header { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+    .spell-card-name { font-size: 14px; font-weight: bold; color: var(--gold-pale); flex: 1; cursor: pointer; font-family: var(--font-title); }
+    .spell-card-name:hover { color: var(--gold-bright); }
+    .spell-card-school { font-size: 10px; color: var(--text-muted); font-family: var(--font-title); }
+    .spell-card-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 6px; }
+    .spell-tag { font-size: 9px; padding: 1px 6px; border-radius: 10px; font-weight: bold; text-transform: uppercase; }
+    .spell-tag.concentration { background: #0a2a3a; color: #4a9adc; border: 1px solid #0a4a6a; }
+    .spell-tag.ritual { background: #2a2a0a; color: #c9a84c; border: 1px solid #4a4a0a; }
+    .spell-tag.attack { background: #2a1a0a; color: #cc8844; border: 1px solid #5a3a0a; }
+    .spell-tag.save { background: #1a0a2a; color: #aa88cc; border: 1px solid #4a2a5a; }
+    .spell-card-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 6px; font-size: 11px; color: #888; }
+    .spell-card-stats span { color: #e0e0e0; }
+    .spell-card-desc { font-size: 12px; color: var(--text-muted); line-height: 1.6; margin-bottom: 8px; max-height: 80px; overflow: hidden; transition: max-height 0.3s; font-family: var(--font-body); }
+    .spell-card-desc.expanded { max-height: 1000px; }
+    .spell-card-higher { font-size: 11px; color: #888; font-style: italic; line-height: 1.5; margin-bottom: 6px; display: none; }
+    .spell-card-higher.expanded { display: block; }
+    .spell-card-footer { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .spell-prepared-toggle { display: flex; align-items: center; gap: 5px; font-size: 11px; cursor: pointer; }
+    .spell-prepared-toggle input { accent-color: #c9a84c; width: 13px; height: 13px; }
+    .spell-unprepared { opacity: 0.4; }
+
+    /* Loading overlay */
+    .spells-loading { text-align: center; padding: 20px; color: #888; font-size: 12px; }
+    .spells-loading-bar { background: #2a2a4a; border-radius: 4px; height: 4px; overflow: hidden; margin: 8px auto; max-width: 200px; }
+    .spells-loading-fill { height: 100%; background: #c9a84c; border-radius: 4px; transition: width 0.3s; }
+
+    button.primary   { background: var(--gold); color: var(--bg-deep); border: none; padding: 8px 16px; cursor: pointer; border-radius: 3px; font-size: 12px; font-weight: bold; font-family: var(--font-title); letter-spacing: 0.5px; transition: all 0.15s; }
+    button.primary:hover { background: var(--gold-bright); }
+    button.secondary { background: var(--bg-raised); color: var(--gold); border: 1px solid var(--border-gold); padding: 7px 14px; cursor: pointer; border-radius: 3px; font-size: 12px; font-weight: bold; font-family: var(--font-title); letter-spacing: 0.5px; transition: all 0.15s; }
+    button.secondary:hover { background: var(--bg-card); border-color: var(--gold-dim); }
+    button.danger    { background: var(--red-dark); color: var(--red); border: 1px solid #553333; font-size: 11px; padding: 5px 10px; cursor: pointer; border-radius: 3px; font-weight: bold; font-family: var(--font-title); }
+    button.danger:hover { background: #2a1010; color: #e05555; }
+    button.danger-confirm { background: #cc3333; color: #fff; border: none; font-size: 11px; padding: 5px 10px; cursor: pointer; border-radius: 3px; font-weight: bold; font-family: var(--font-title); }
+    button.danger-confirm:hover { background: #ee3333; }
+    button.cancel-btn { background: var(--bg-raised); color: var(--text-muted); border: 1px solid var(--border); font-size: 11px; padding: 5px 10px; cursor: pointer; border-radius: 3px; font-family: var(--font-title); }
+    button.cancel-btn:hover { background: var(--bg-card); }
+    button.small { padding: 4px 8px; font-size: 11px; }
+    button.icon-btn { background: var(--bg-raised); color: var(--gold); border: 1px solid var(--border-gold); padding: 3px 8px; border-radius: 3px; cursor: pointer; font-size: 11px; font-weight: bold; font-family: var(--font-title); }
+    button.icon-btn:hover { background: var(--gold); color: var(--bg-deep); }
+    button.icon-btn.remove { background: var(--red-dark); color: var(--red); border: 1px solid #553333; }
+    button.icon-btn.remove:hover { background: #2a1010; color: #e05555; }
+    button.equip-btn { background: var(--blue-dark); color: var(--blue); border: 1px solid #1a4a7a; font-size: 10px; padding: 3px 8px; cursor: pointer; border-radius: 3px; font-weight: bold; white-space: nowrap; font-family: var(--font-title); }
+    button.equip-btn:hover { background: #0a2a4a; }
+    button.spell-btn { background: var(--blue-dark); color: var(--blue); border: 1px solid #1a4a7a; font-size: 11px; padding: 5px 10px; cursor: pointer; border-radius: 3px; font-weight: bold; font-family: var(--font-title); }
+    button.spell-btn:hover { background: #0a3a4a; }
+    button.spell-atk-btn { background: rgba(201,168,76,0.08); color: var(--gold); border: 1px solid var(--border-gold); font-size: 11px; padding: 5px 10px; cursor: pointer; border-radius: 3px; font-weight: bold; font-family: var(--font-title); }
+    button.spell-atk-btn:hover { background: #3a2010; }
+    button.spell-dmg-btn { background: var(--red-dark); color: var(--red); border: 1px solid #553333; font-size: 11px; padding: 5px 10px; cursor: pointer; border-radius: 3px; font-weight: bold; font-family: var(--font-title); }
+    button.spell-dmg-btn:hover { background: #3a1010; }
+    .button-row { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+    .form-wrap { padding: 12px; }
+    .form-title { color: var(--gold); font-size: 22px; margin: 0 0 6px 0; font-family: var(--font-title); font-weight: 600; letter-spacing: 1px; }
+    .form-subtitle { color: var(--text-muted); font-size: 13px; margin-bottom: 18px; font-family: var(--font-body); }
+    .form-section { color: var(--gold); font-size: 10px; text-transform: uppercase; letter-spacing: 2px; margin: 16px 0 8px 0; border-bottom: 1px solid var(--border-gold); padding-bottom: 5px; font-family: var(--font-title); }
+    .form-row { display: flex; gap: 8px; margin-bottom: 8px; }
+    .form-field { display: flex; flex-direction: column; flex: 1; }
+    .form-field label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; font-family: var(--font-title); letter-spacing: 0.5px; }
+    .form-field input, .form-field select { background: var(--bg-card); border: 1px solid var(--border); color: var(--text); padding: 7px 10px; border-radius: 3px; font-size: 13px; width: 100%; font-family: var(--font-body); }
+    .form-field input:focus, .form-field select:focus { outline: none; border-color: var(--gold); }
+    .ability-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+    .ability-field { display: flex; flex-direction: column; align-items: center; background: var(--bg-card); border: 1px solid var(--border-gold); border-radius: 4px; padding: 10px 8px; }
+    .ability-field label { font-size: 10px; color: var(--gold-dim); text-transform: uppercase; margin-bottom: 6px; font-family: var(--font-title); letter-spacing: 1px; }
+    .ability-field input { background: transparent; border: none; border-bottom: 1px solid #555; color: #e0e0e0; font-size: 18px; font-weight: bold; text-align: center; width: 48px; padding: 2px 0; }
+
+    /* Custom dropdown (avoids scroll-container clipping) */
+    .custom-select { position: relative; display: inline-block; flex: 1; min-width: 55px; }
+    .custom-select { flex: 1; min-width: 55px; }
+    .custom-select-trigger {
+      background: var(--bg-surface); border: 1px solid var(--border-gold); color: var(--text);
+      padding: 5px 26px 5px 8px; border-radius: 3px; font-size: 12px;
+      cursor: pointer; user-select: none; white-space: nowrap; overflow: hidden;
+      text-overflow: ellipsis; position: relative; font-family: var(--font-body);
+      display: block; width: 100%;
+    }
+    .custom-select-trigger::after {
+      content: 'v'; position: absolute; right: 8px; top: 50%;
+      transform: translateY(-50%); font-size: 11px; color: var(--gold-dim);
+    }
+    .custom-select-trigger:hover { border-color: var(--gold); color: var(--gold-pale); }
+    .custom-select-options {
+      position: fixed; z-index: 9999; background: var(--bg-raised); border: 1px solid var(--border-gold);
+      border-radius: 4px; max-height: 220px; overflow-y: auto; min-width: 140px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.7);
+    }
+    .custom-select-option {
+      padding: 7px 12px; font-size: 12px; cursor: pointer; color: var(--text);
+      font-family: var(--font-body); border-bottom: 1px solid var(--border);
+    }
+    .custom-select-option:last-child { border-bottom: none; }
+    .custom-select-option:hover { background: var(--bg-card); color: var(--gold); }
+    .custom-select-option.selected { color: var(--gold); background: rgba(201,168,76,0.08); }
+  </style>
+</head>
+<body>
+  <script src="rules.js"></script>
+  <div id="crit-overlay"><div id="crit-banner" class="crit-banner"></div></div>
+  <div id="top-bar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div style="font-family:var(--font-title);font-size:13px;color:var(--gold);letter-spacing:1px;font-weight:600;">D&amp;D 5e Character Sheet <span style="color:var(--gold-dim);font-size:11px;font-weight:400;">(DivineArc)</span></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div id="status">Connecting...</div>
+      <div id="char-select-wrap"></div>
+    </div>
+  </div>
+  <div id="adv-bar">
+    <span>Roll Mode</span>
+    <div class="adv-btn" id="btn-disadv" onclick="setRollMode('disadvantage')">Disadvantage</div>
+    <div class="adv-btn active-normal" id="btn-normal" onclick="setRollMode('normal')">Normal</div>
+    <div class="adv-btn" id="btn-adv" onclick="setRollMode('advantage')">Advantage</div>
+  </div>
+  <div id="rest-bar">
+    <span>Rest</span>
+    <div class="rest-btn long" style="border-color:#4a6a8a;color:#4a9adc;background:#0a1a2a;" onclick="doShortRest()">Short Rest</div>
+    <div class="rest-btn long" onclick="doLongRest()">Long Rest</div>
+  </div>
+  <div id="tabs" style="display:none">
+    <div class="tab active" onclick="switchTab('info',this)">Character<br>Info</div>
+    <div class="tab" onclick="switchTab('abilities',this)">Abilities<br>&amp; Gear</div>
+    <div class="tab" onclick="switchTab('combat',this)">Combat</div>
+    <div class="tab" onclick="switchTab('spells',this)">Spells</div>
+  </div>
+  <div id="content"></div>
+
+  <script>
+    // ── Embedded 2024 SRD Feats + 2014 SRD Feats ─────────
+    const FEATS_2024 = [
+      { index:"alert", name:"Alert", type:"Origin", prereq:"None", source:"SRD 2024",
+        description:"You gain the following benefits.\nInitiative Proficiency: When you roll Initiative, you can add your Proficiency Bonus to the roll.\nInitiative Swap: Immediately after you roll Initiative, you can swap your Initiative with the Initiative of one willing ally in the same combat. You can\'t make this swap if you or the ally has the Incapacitated condition." },
+      { index:"magic-initiate", name:"Magic Initiate", type:"Origin", prereq:"None", source:"SRD 2024",
+        description:"Two Cantrips: You learn two cantrips of your choice from the Cleric, Druid, or Wizard spell list.\nLevel 1 Spell: Choose a level 1 spell from the same list. You always have that spell prepared. You can cast it once without a spell slot per Long Rest.\nSpell Change: Whenever you gain a new level, you can replace one of the spells with a different spell of the same level.",
+        repeatable:"You can take this feat more than once, but must choose a different spell list each time." },
+      { index:"savage-attacker", name:"Savage Attacker", type:"Origin", prereq:"None", source:"SRD 2024",
+        description:"Once per turn when you hit a target with a weapon, you can roll the weapon\'s damage dice twice and use either roll against the target." },
+      { index:"skilled", name:"Skilled", type:"Origin", prereq:"None", source:"SRD 2024",
+        description:"You gain proficiency in any combination of three skills or tools of your choice.",
+        repeatable:"You can take this feat more than once." },
+      { index:"ability-score-improvement", name:"Ability Score Improvement", type:"General", prereq:"Level 4+", source:"SRD 2024",
+        description:"Increase one ability score of your choice by 2, or increase two ability scores of your choice by 1. This feat can\'t increase an ability score above 20.",
+        repeatable:"You can take this feat more than once." },
+      { index:"grappler-2024", name:"Grappler", type:"General", prereq:"Level 4+, STR or DEX 13+", source:"SRD 2024",
+        description:"Ability Score Increase: Increase your Strength or Dexterity score by 1, to a maximum of 20.\nPunch and Grab: When you hit a creature with an Unarmed Strike as part of the Attack action, you can use both the Damage and the Grapple option. Once per turn.\nAttack Advantage: You have Advantage on attack rolls against a creature Grappled by you.\nFast Wrestler: You don\'t have to spend extra movement to move a creature Grappled by you if the creature is your size or smaller." },
+      { index:"archery", name:"Archery", type:"Fighting Style", prereq:"Fighting Style feature", source:"SRD 2024",
+        description:"You gain a +2 bonus to attack rolls you make with Ranged weapons." },
+      { index:"defense", name:"Defense", type:"Fighting Style", prereq:"Fighting Style feature", source:"SRD 2024",
+        description:"While you\'re wearing Light, Medium, or Heavy armor, you gain a +1 bonus to Armor Class." },
+      { index:"great-weapon-fighting", name:"Great Weapon Fighting", type:"Fighting Style", prereq:"Fighting Style feature", source:"SRD 2024",
+        description:"When you roll damage for an attack with a Melee weapon held with two hands, you can treat any 1 or 2 on a damage die as a 3. The weapon must have the Two-Handed or Versatile property." },
+      { index:"two-weapon-fighting", name:"Two Weapon Fighting", type:"Fighting Style", prereq:"Fighting Style feature", source:"SRD 2024",
+        description:"When you make an extra attack using a weapon with the Light property, you can add your ability modifier to the damage of that attack if you aren\'t already adding it." },
+      { index:"boon-of-combat-prowess", name:"Boon of Combat Prowess", type:"Epic Boon", prereq:"Level 19+", source:"SRD 2024",
+        description:"Ability Score Increase: Increase one ability score by 1, to a maximum of 30.\nPeerless Aim: When you miss with an attack roll, you can hit instead. Once per turn." },
+      { index:"boon-of-dimensional-travel", name:"Boon of Dimensional Travel", type:"Epic Boon", prereq:"Level 19+", source:"SRD 2024",
+        description:"Ability Score Increase: Increase one ability score by 1, to a maximum of 30.\nBlink Steps: Immediately after you take the Attack or Magic action, you can teleport up to 30 feet to an unoccupied space you can see." },
+      { index:"boon-of-fate", name:"Boon of Fate", type:"Epic Boon", prereq:"Level 19+", source:"SRD 2024",
+        description:"Ability Score Increase: Increase one ability score by 1, to a maximum of 30.\nImprove Fate: When you or a creature within 60 feet succeeds or fails a D20 Test, you can roll 2d4 and apply the total as a bonus or penalty to the d20 roll. Once per Initiative roll or Short/Long Rest." },
+      { index:"boon-of-irresistible-offense", name:"Boon of Irresistible Offense", type:"Epic Boon", prereq:"Level 19+", source:"SRD 2024",
+        description:"Ability Score Increase: Increase one ability score by 1, to a maximum of 30.\nOvercome Defenses: Bludgeoning, Piercing, and Slashing damage you deal always ignores Resistance.\nOverwhelming Strike: On a d20 roll of 20 for an attack, deal extra damage equal to the increased ability score." },
+      { index:"boon-of-spell-recall", name:"Boon of Spell Recall", type:"Epic Boon", prereq:"Level 19+, Spellcasting feature", source:"SRD 2024",
+        description:"Ability Score Increase: Increase one ability score by 1, to a maximum of 30.\nFree Casting: Whenever you cast a spell with a level 1-4 slot, roll 1d4. If the number matches the slot\'s level, the slot isn\'t expended." },
+      { index:"boon-of-the-night-spirit", name:"Boon of the Night Spirit", type:"Epic Boon", prereq:"Level 19+", source:"SRD 2024",
+        description:"Ability Score Increase: Increase one ability score by 1, to a maximum of 30.\nMerge with Shadows: While in Dim Light or Darkness, you can give yourself the Invisible condition as a Bonus Action. Ends when you take an action, bonus action, or reaction.\nShadowy Form: While in Dim Light or Darkness, you have Resistance to all damage except Psychic and Radiant." },
+      { index:"boon-of-truesight", name:"Boon of Truesight", type:"Epic Boon", prereq:"Level 19+", source:"SRD 2024",
+        description:"Ability Score Increase: Increase one ability score by 1, to a maximum of 30.\nTruesight: You have Truesight with a range of 60 feet." },
+      // 2014 SRD
+      { index:"grappler", name:"Grappler", type:"General", prereq:"STR 13+", source:"SRD 2014",
+        description:"You\'ve developed the skills necessary to hold your own in close-quarters grappling. You gain the following benefits: You have advantage on attack rolls against a creature you are grappling. You can use your action to try to pin a creature Grappled by you. To do so, make another grapple check. If you succeed, you and the creature are both Restrained until the grapple ends." },
+    ];
+
+    function searchFeats(query) {
+      if (!query || query.length < 2) return [];
+      const q = query.toLowerCase();
+      return FEATS_2024.filter(f =>
+        f.name.toLowerCase().includes(q) ||
+        f.type.toLowerCase().includes(q) ||
+        (f.description||'').toLowerCase().includes(q)
+      ).slice(0, 15);
+    }
+
+    // ══════════════════════════════════════════════════════
+    // SPELL SLOT TABLES
+    // ══════════════════════════════════════════════════════
+    const SLOT_TABLE_FULL = [
+      null,
+      [2,0,0,0,0,0,0,0,0],[3,0,0,0,0,0,0,0,0],[4,2,0,0,0,0,0,0,0],[4,3,0,0,0,0,0,0,0],
+      [4,3,2,0,0,0,0,0,0],[4,3,3,0,0,0,0,0,0],[4,3,3,1,0,0,0,0,0],[4,3,3,2,0,0,0,0,0],
+      [4,3,3,3,1,0,0,0,0],[4,3,3,3,2,0,0,0,0],[4,3,3,3,2,1,0,0,0],[4,3,3,3,2,1,0,0,0],
+      [4,3,3,3,2,1,1,0,0],[4,3,3,3,2,1,1,0,0],[4,3,3,3,2,1,1,1,0],[4,3,3,3,2,1,1,1,0],
+      [4,3,3,3,2,1,1,1,1],[4,3,3,3,3,1,1,1,1],[4,3,3,3,3,2,1,1,1],[4,3,3,3,3,2,2,1,1],
+    ];
+    const SLOT_TABLE_HALF = [
+      null,
+      [0,0,0,0,0,0,0,0,0],[2,0,0,0,0,0,0,0,0],[3,0,0,0,0,0,0,0,0],[3,0,0,0,0,0,0,0,0],
+      [4,2,0,0,0,0,0,0,0],[4,2,0,0,0,0,0,0,0],[4,3,0,0,0,0,0,0,0],[4,3,0,0,0,0,0,0,0],
+      [4,3,2,0,0,0,0,0,0],[4,3,2,0,0,0,0,0,0],[4,3,3,0,0,0,0,0,0],[4,3,3,0,0,0,0,0,0],
+      [4,3,3,1,0,0,0,0,0],[4,3,3,1,0,0,0,0,0],[4,3,3,2,0,0,0,0,0],[4,3,3,2,0,0,0,0,0],
+      [4,3,3,3,1,0,0,0,0],[4,3,3,3,1,0,0,0,0],[4,3,3,3,2,0,0,0,0],[4,3,3,3,2,0,0,0,0],
+    ];
+    const SLOT_TABLE_THIRD = [
+      null,
+      [0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[2,0,0,0,0,0,0,0,0],[3,0,0,0,0,0,0,0,0],
+      [3,0,0,0,0,0,0,0,0],[3,0,0,0,0,0,0,0,0],[4,2,0,0,0,0,0,0,0],[4,2,0,0,0,0,0,0,0],
+      [4,2,0,0,0,0,0,0,0],[4,3,0,0,0,0,0,0,0],[4,3,0,0,0,0,0,0,0],[4,3,0,0,0,0,0,0,0],
+      [4,3,2,0,0,0,0,0,0],[4,3,2,0,0,0,0,0,0],[4,3,2,0,0,0,0,0,0],[4,3,3,0,0,0,0,0,0],
+      [4,3,3,0,0,0,0,0,0],[4,3,3,0,0,0,0,0,0],[4,3,3,1,0,0,0,0,0],[4,3,3,1,0,0,0,0,0],
+    ];
+    // Warlock: [slots, slotLevel]
+    const SLOT_TABLE_WARLOCK = [
+      null,
+      [1,1],[2,1],[2,2],[2,2],[2,3],[2,3],[2,4],[2,4],[2,5],[2,5],
+      [3,5],[3,5],[3,5],[3,5],[3,5],[3,5],[4,5],[4,5],[4,5],[4,5],
+    ];
+    const CLASS_SLOT_TYPE = {
+      'Barbarian':'none','Fighter':'third','Rogue':'third','Monk':'none',
+      'Paladin':'half','Ranger':'half',
+      'Bard':'full','Cleric':'full','Druid':'full','Sorcerer':'full','Wizard':'full',
+      'Warlock':'warlock',
+    };
+    const CLERIC_DRUID = ['Cleric','Druid'];
+    const FULL_CASTERS = ['Bard','Cleric','Druid','Sorcerer','Wizard'];
+
+    function getSlotTable(charClass, level) {
+      const type = CLASS_SLOT_TYPE[charClass] || 'none';
+      if (type === 'none') return null;
+      if (type === 'warlock') return null; // handled separately
+      const table = type === 'full' ? SLOT_TABLE_FULL : type === 'half' ? SLOT_TABLE_HALF : SLOT_TABLE_THIRD;
+      return table[Math.min(level, 20)] || null;
+    }
+
+    // ══════════════════════════════════════════════════════
+    // COMPENDIUM (equipment)
+    // ══════════════════════════════════════════════════════
+    const API_BASE = 'https://www.dnd5eapi.co/api/2014';
+    const FINESSE_INDEXES    = ['dagger','rapier','shortsword','scimitar','whip'];
+    const MARTIAL_CLASSES    = ['Barbarian','Fighter','Paladin','Ranger'];
+    const ALL_WEAPON_CLASSES = ['Barbarian','Bard','Cleric','Druid','Fighter','Monk','Paladin','Ranger','Rogue','Sorcerer','Warlock','Wizard'];
+    const DAMAGE_TYPES       = ['slashing','piercing','bludgeoning','fire','cold','lightning','poison','necrotic','radiant','psychic','thunder','acid','force'];
+
+    async function compendiumSearch(q) {
+      if (!q||q.length<2) return [];
+      try {
+        const [eqRes, miRes] = await Promise.all([
+          fetch(`${API_BASE}/equipment?name=${encodeURIComponent(q)}`).then(r=>r.json()).catch(()=>({results:[]})),
+          fetch(`${API_BASE}/magic-items?name=${encodeURIComponent(q)}`).then(r=>r.json()).catch(()=>({results:[]})),
+        ]);
+        const equipment = (eqRes.results||[]).map(r=>({...r, _source:'equipment'}));
+        const magic     = (miRes.results||[]).map(r=>({...r, _source:'magic-item'}));
+        return [...equipment, ...magic].slice(0,30);
+      } catch(e){return [];}
+    }
+    async function compendiumFetch(index, source) {
+      try {
+        const endpoint = source==='magic-item' ? `${API_BASE}/magic-items/${index}` : `${API_BASE}/equipment/${index}`;
+        const r=await fetch(endpoint); return await r.json();
+      } catch(e){return null;}
+    }
+    function getItemCategory(item) { const cat=(item.equipment_category?.name||'').toLowerCase(); if(cat==='weapon')return 'weapon'; if(cat==='armor')return 'armor'; return 'misc'; }
+    function isShieldItem(item) { return (item.armor_category||'').toLowerCase()==='shield'||(item.name||'').toLowerCase().includes('shield'); }
+    function apiItemToWeapon(item,charClass) {
+      const idx=item.index||'',isRanged=(item.weapon_range||'').toLowerCase()==='ranged';
+      const isFinesse=(item.properties||[]).some(p=>p.index==='finesse')||FINESSE_INDEXES.includes(idx);
+      const weapCat=(item.weapon_category||'').toLowerCase();
+      const attackAbility=(isRanged||isFinesse)?'dex':'str';
+      const damageRoll=item.damage?.damage_dice||'1d4';
+      const damageType=(item.damage?.damage_type?.name||'slashing').toLowerCase();
+      const versatile=(item.properties||[]).some(p=>p.index==='versatile');
+      const propNames=(item.properties||[]).map(p=>p.name).join(', ');
+      let proficient=false;
+      if(weapCat==='simple') proficient=ALL_WEAPON_CLASSES.includes(charClass);
+      if(weapCat==='martial') proficient=MARTIAL_CLASSES.includes(charClass);
+      // Auto-detect magic bonus from name (+1, +2, +3)
+      let magicBonus=0;
+      const magicMatch=(item.name||'').match(/\+(\d)/);
+      if(magicMatch) magicBonus=parseInt(magicMatch[1])||0;
+      return {name:item.name,attackAbility,damageAbility:attackAbility,damageRoll,damageType,proficient,
+        magicBonus,
+        weight:item.weight||0,cost:item.cost?`${item.cost.quantity}${item.cost.unit}`:'',
+        properties:propNames,versatile:versatile?(item.two_handed_damage?.damage_dice||null):null,
+        range:isRanged?`${item.range?.normal||0}/${item.range?.long||0} ft`:null,
+        compendiumIndex:idx,secDamageRoll:'',secDamageType:'fire'};
+    }
+    function apiItemToArmor(item) {
+      const isShield=isShieldItem(item);
+      return {name:item.name,isShield,armorCategory:item.armor_category||(isShield?'Shield':'Medium Armor'),
+        baseAC:item.armor_class?.base||(isShield?2:10),dexBonus:item.armor_class?.dex_bonus??!isShield,
+        maxBonus:item.armor_class?.max_bonus??null,strReq:item.str_minimum||0,
+        stealthDisadvantage:item.stealth_disadvantage||false,magicBonus:0,
+        weight:item.weight||0,cost:item.cost?`${item.cost.quantity}${item.cost.unit}`:'',compendiumIndex:item.index};
+    }
+
+    // ══════════════════════════════════════════════════════
+    // SPELL API
+    // ══════════════════════════════════════════════════════
+    const SPELL_CACHE = {}; // index -> full spell data
+    const CLASS_SPELL_LIST_CACHE = {}; // 'cleric-0' -> [{index,name}]
+
+    async function spellSearch(query, level) {
+      if (!query || query.length < 2) return [];
+      try {
+        const params = new URLSearchParams({name: query, level});
+        const r = await fetch(`${API_BASE}/spells?${params}`);
+        const d = await r.json();
+        return (d.results || []).slice(0, 20);
+      } catch(e) { return []; }
+    }
+
+    async function spellFetch(index) {
+      if (SPELL_CACHE[index]) return SPELL_CACHE[index];
+      try {
+        const r = await fetch(`${API_BASE}/spells/${index}`);
+        const d = await r.json();
+        SPELL_CACHE[index] = d;
+        return d;
+      } catch(e) { return null; }
+    }
+
+    // Full class spell list cache — fetched once per class, includes level per spell
+    const CLASS_ALL_SPELLS_CACHE = {}; // 'wizard' -> [{index,name,level,url}]
+
+    async function loadClassSpells(charClass, level) {
+      const className = charClass.toLowerCase();
+      const key = `${className}-${level}`;
+      if (CLASS_SPELL_LIST_CACHE[key]) return CLASS_SPELL_LIST_CACHE[key];
+
+      // Fetch full class spell list once per class
+      if (!CLASS_ALL_SPELLS_CACHE[className]) {
+        try {
+          const url = `${API_BASE}/classes/${className}/spells`;
+          const r = await fetch(url);
+          if (!r.ok) { CLASS_ALL_SPELLS_CACHE[className] = []; }
+          else {
+            const d = await r.json();
+            CLASS_ALL_SPELLS_CACHE[className] = (d.results || []).map(s => ({
+              index: s.index,
+              name:  s.name,
+              level: typeof s.level === 'number' ? s.level : parseInt(s.level) || 0,
+              url:   s.url
+            }));
+          }
+        } catch(e) {
+          console.error('loadClassSpells error:', e);
+          CLASS_ALL_SPELLS_CACHE[className] = [];
+        }
+      }
+
+      // Filter by level client-side
+      const filtered = CLASS_ALL_SPELLS_CACHE[className].filter(s => s.level === level);
+      CLASS_SPELL_LIST_CACHE[key] = filtered;
+      return filtered;
+    }
+
+    // Parse spell data into our format
+    function parseSpell(apiSpell) {
+      const components = (apiSpell.components || []).join(' ');
+      const isConcentration = (apiSpell.concentration || false);
+      const isRitual = (apiSpell.ritual || false);
+      const damage = apiSpell.damage?.damage_type?.name || null;
+      const damageDice = apiSpell.damage?.damage_at_slot_level || apiSpell.damage?.damage_at_character_level || null;
+      const attackType = apiSpell.attack_type || null; // 'ranged', 'melee', or null
+      const dcType = apiSpell.dc?.dc_type?.name || null;
+      return {
+        index: apiSpell.index,
+        name: apiSpell.name,
+        level: apiSpell.level,
+        school: apiSpell.school?.name || '',
+        castingTime: apiSpell.casting_time || '',
+        range: apiSpell.range || '',
+        target: apiSpell.area_of_effect ? `${apiSpell.area_of_effect.size}ft ${apiSpell.area_of_effect.type}` : (apiSpell.range || ''),
+        components,
+        duration: apiSpell.duration || '',
+        concentration: isConcentration,
+        ritual: isRitual,
+        description: (apiSpell.desc || []).join('\n'),
+        higherLevel: (apiSpell.higher_level || []).join('\n'),
+        damage, damageDice, attackType, dcType,
+      };
+    }
+
+    // ══════════════════════════════════════════════════════
+    // AC CALCULATION
+    // ══════════════════════════════════════════════════════
+    const CLASS_UNARMORED = {'Barbarian':'barbarian','Monk':'monk'};
+    function calcAC(c) {
+      const dexMod=abilMod(c.abilities.dex),conMod=abilMod(c.abilities.con),wisMod=abilMod(c.abilities.wis);
+      if(c.acFormula==='manual') return {total:c.acManual||10,breakdown:'Manual override'};
+      let armorAC=0,armorBreakdown='';
+      if(c.equippedArmor) {
+        const a=c.equippedArmor,magic=a.magicBonus||0;
+        if(!a.dexBonus){armorAC=a.baseAC+magic;armorBreakdown=a.name+': '+a.baseAC+(magic?' +'+magic:'');}
+        else if(a.maxBonus!==null){const dex=Math.min(dexMod,a.maxBonus);armorAC=a.baseAC+Math.max(0,dex)+magic;armorBreakdown=`${a.name}: ${a.baseAC}+DEX(${dex})${magic?` +${magic}`:''}` }
+        else{armorAC=a.baseAC+dexMod+magic;armorBreakdown=`${a.name}: ${a.baseAC}+DEX(${dexMod})${magic?` +${magic}`:''}` }
+      } else {
+        const formula=c.acFormula||CLASS_UNARMORED[c.charClass]||'standard';
+        if(formula==='barbarian'){armorAC=10+dexMod+conMod;armorBreakdown=`Unarmored: 10+DEX(${dexMod})+CON(${conMod})`;}
+        else if(formula==='monk'){armorAC=10+dexMod+wisMod;armorBreakdown=`Unarmored: 10+DEX(${dexMod})+WIS(${wisMod})`;}
+        else{armorAC=10+dexMod;armorBreakdown=`Unarmored: 10+DEX(${dexMod})`;}
+      }
+      let shieldAC=0,shieldBreakdown='';
+      if(c.equippedShield){const s=c.equippedShield,magic=s.magicBonus||0;shieldAC=s.baseAC+magic;shieldBreakdown=`${s.name}: +${shieldAC}`;}
+      return {total:armorAC+shieldAC,breakdown:shieldBreakdown?`${armorBreakdown} | ${shieldBreakdown}`:armorBreakdown};
+    }
+    function recalcAndSaveAC(c){if(c.acFormula!=='manual'){const r=calcAC(c);c.ac=r.total;}saveData();}
+
+    // ══════════════════════════════════════════════════════
+    // APP STATE
+    // ══════════════════════════════════════════════════════
+    let apiReady=false,characters=[],activeIndex=0,activeTab='info',critTimer=null,searchTimer=null;
+    let rollMode='normal';
+    let spellSearchTimers = {}; // level -> timer
+
+    const SKILLS=[
+      {name:'Acrobatics',ability:'dex'},{name:'Animal Handling',ability:'wis'},{name:'Arcana',ability:'int'},
+      {name:'Athletics',ability:'str'},{name:'Deception',ability:'cha'},{name:'History',ability:'int'},
+      {name:'Insight',ability:'wis'},{name:'Intimidation',ability:'cha'},{name:'Investigation',ability:'int'},
+      {name:'Medicine',ability:'wis'},{name:'Nature',ability:'int'},{name:'Perception',ability:'wis'},
+      {name:'Performance',ability:'cha'},{name:'Persuasion',ability:'cha'},{name:'Religion',ability:'int'},
+      {name:'Sleight of Hand',ability:'dex'},{name:'Stealth',ability:'dex'},{name:'Survival',ability:'wis'},
+    ];
+    const ABILITIES=['str','dex','con','int','wis','cha'];
+    const ABILITY_NAMES={str:'STR',dex:'DEX',con:'CON',int:'INT',wis:'WIS',cha:'CHA'};
+    const CLASS_SPELL_ABILITY_MAP={
+      'Barbarian':'none','Bard':'cha','Cleric':'wis','Druid':'wis','Fighter':'int','Monk':'wis',
+      'Paladin':'cha','Ranger':'wis','Rogue':'int','Sorcerer':'cha','Warlock':'cha','Wizard':'int',
+    };
+    const CLASS_HIT_DIE={
+      'Barbarian':12,'Bard':8,'Cleric':8,'Druid':8,'Fighter':10,'Monk':8,
+      'Paladin':10,'Ranger':10,'Rogue':8,'Sorcerer':6,'Warlock':8,'Wizard':6,
+    };
+
+    function handleSymbioteStateChange(event) {
+      if(event.kind==='hasInitialized'){apiReady=true;document.getElementById('status').textContent='Connected';loadData();}
+    }
+    async function loadData() {
+      try {
+        const r=await TS.localStorage.global.getBlob();
+        if(r){const d=JSON.parse(r);if(d.characters?.length){characters=d.characters;activeIndex=d.activeIndex||0;showSheet();return;}}
+        showForm();
+      } catch(e){showForm();}
+    }
+    async function saveData() {
+      try{await TS.localStorage.global.setBlob(JSON.stringify({characters,activeIndex}));}
+      catch(e){console.log('Save:',e.message);}
+    }
+
+    function char(){return characters[activeIndex];}
+    function profBonus(lvl){return Math.ceil(lvl/4)+1;}
+    function abilMod(score){return Math.floor((score-10)/2);}
+    function signedNumber(n){return n>=0?'+'+n:''+n;}
+    function saveBonus(c,a){const mod=abilMod(c.abilities[a]),prof=(c.saves||{})[a]||{},add=parseInt(((c.saveAddMods||{})[a])||0);return mod+(prof.proficient?profBonus(c.level):0)+add;}
+    function skillBonus(c,sn){const sk=SKILLS.find(s=>s.name===sn),mod=abilMod(c.abilities[sk.ability]);const prof=((c.skillProfs||{})[sn])||{},add=parseInt(((c.skillAddMods||{})[sn])||0);if(prof.expertise)return mod+profBonus(c.level)*2+add;if(prof.proficient)return mod+profBonus(c.level)+add;return mod+add;}
+    function spellSaveDC(c){const ab=c.spellAbility||'none';if(ab==='none')return '--';return 8+profBonus(c.level)+abilMod(c.abilities[ab]);}
+    function spellAttackBonus(c){const ab=c.spellAbility||'none';if(ab==='none')return null;return profBonus(c.level)+abilMod(c.abilities[ab]);}
+    function getClassHitDie(c){return CLASS_HIT_DIE[c.charClass]||8;}
+
+    function flashCrit(type){
+      const ov=document.getElementById('crit-overlay'),bn=document.getElementById('crit-banner');
+      if(!ov||!bn)return;if(critTimer)clearTimeout(critTimer);
+      bn.className='crit-banner '+type;bn.textContent=type==='nat20'?'Critical Hit!':'Critical Fail!';
+      ov.className='show';
+      critTimer=setTimeout(()=>{ov.className='fade';critTimer=setTimeout(()=>{ov.className='';},650);},1200);
+    }
+    function toChat(msg){if(apiReady)TS.chat.send(msg,'board');}
+
+    function setRollMode(mode){
+      rollMode=mode;
+      document.getElementById('btn-disadv').className='adv-btn'+(mode==='disadvantage'?' active-disadv':'');
+      document.getElementById('btn-normal').className='adv-btn'+(mode==='normal'?' active-normal':'');
+      document.getElementById('btn-adv').className='adv-btn'+(mode==='advantage'?' active-adv':'');
+    }
+
+    function doLongRest(){
+      const c=char();
+      const restoredHP=c.hp.max-c.hp.current,restoredHD=c.hdUsed||0,restoredHDX=c.hdExtraUsed||0;
+      c.hp.current=c.hp.max;c.hp.temp=0;c.hdUsed=0;c.hdExtraUsed=0;
+      // Long rest restores all resources
+      (c.resources||[]).forEach(r=>{r.current=r.max;});
+      // Restore spell slots
+      if(c.spellSlots){c.spellSlots.forEach((sl,i)=>{if(sl)sl.current=sl.max;});}
+      if(c.pactSlots){c.pactSlots.current=c.pactSlots.max;}
+      (c.extraSlots||[]).forEach(es=>{es.current=es.max;});
+      saveData();renderTab();
+      const lines=[`${c.name} takes a Long Rest.`];
+      if(restoredHP>0)lines.push(`HP restored to ${c.hp.max}/${c.hp.max}`);
+      else lines.push(`HP was already full (${c.hp.max}/${c.hp.max})`);
+      if(restoredHD>0)lines.push(`Hit Dice restored: ${c.level}d${getClassHitDie(c)}`);
+      if(restoredHDX>0)lines.push(`Additional Hit Dice restored: ${c.hdExtraCount}d${c.hdExtraType||8}`);
+      const activeRes=(c.resources||[]).filter(r=>r.max>0);
+      if(activeRes.length)lines.push(`Resources restored: ${activeRes.map(r=>r.name||'Resource').join(', ')}`);
+      toChat(lines.join(' | '));
+    }
+
+    function doShortRest(){
+      const c=char();
+      const shortRestRes=(c.resources||[]).filter(r=>r.shortRest&&r.max>0);
+      shortRestRes.forEach(r=>{r.current=r.max;});
+      // Pact Magic always refreshes on short rest
+      if(c.pactSlots) c.pactSlots.current=c.pactSlots.max;
+      saveData();renderTab();
+      const lines=[`${c.name} takes a Short Rest.`];
+      if(c.pactSlots) lines.push(`Pact Magic slots restored: ${c.pactSlots.max}`);
+      if(shortRestRes.length) lines.push(`Resources restored: ${shortRestRes.map(r=>r.name||'Resource').join(', ')}`);
+      if(!c.pactSlots&&!shortRestRes.length) lines.push('No short rest resources to restore.');
+      toChat(lines.join(' | '));
+    }
+
+    function rollD20WithMode(){
+      if(rollMode==='normal'){const r=rollDie(20);return {roll:r};}
+      const r1=rollDie(20),r2=rollDie(20);
+      if(rollMode==='advantage'){const best=Math.max(r1,r2);return {roll:best,both:[r1,r2]};}
+      const worst=Math.min(r1,r2);return {roll:worst,both:[r1,r2]};
+    }
+    function handleD20Result(result,mod,label){
+      const roll=result.roll,total=roll+mod;
+      let msg;
+      if(rollMode==='normal') msg=`${label}: ${roll} (d20) ${signedNumber(mod)} = ${total}`;
+      else if(rollMode==='advantage') msg=`${label} (Advantage): rolled [${result.both[0]}, ${result.both[1]}], kept ${roll} ${signedNumber(mod)} = ${total}`;
+      else msg=`${label} (Disadvantage): rolled [${result.both[0]}, ${result.both[1]}], kept ${roll} ${signedNumber(mod)} = ${total}`;
+      let cls='normal';
+      if(roll===20){cls='nat20';flashCrit('nat20');toChat('*** Critical Hit! *** '+msg);}
+      else if(roll===1){cls='nat1';flashCrit('nat1');toChat('*** Critical Fail! *** '+msg);}
+      else{toChat(msg);}
+      return {msg,cls,total};
+    }
+    function showRollResult(msg,cls){const el=document.getElementById('last-roll');if(!el)return;el.textContent=msg;el.className='last-roll-display '+cls;}
+    function rollInitiative(){
+      const c=char(),dexMod=abilMod(c.abilities.dex),addBonus=c.initiativeBonus||0,mod=dexMod+addBonus;
+      const result=rollD20WithMode();
+      const label=addBonus?`${c.name} rolls Initiative (DEX ${signedNumber(dexMod)} + ${addBonus} bonus)`:
+                           `${c.name} rolls Initiative (DEX ${signedNumber(dexMod)})`;
+      handleD20Result(result,mod,label);
+    }
+    function adjustAdditionalInit(d){const c=char();c.initiativeBonus=(c.initiativeBonus||0)+d;saveData();renderTab();}    function rollSave(a){const c=char(),mod=saveBonus(c,a),result=rollD20WithMode();handleD20Result(result,mod,`${c.name} ${ABILITY_NAMES[a]} Save`);}
+    function rollSkill(sn){const c=char(),mod=skillBonus(c,sn),result=rollD20WithMode();handleD20Result(result,mod,`${c.name} rolls ${sn}`);}
+    function rollHitDie(sides,isExtra){
+      const c=char(),conMod=abilMod(c.abilities.con),key=isExtra?'hdExtraUsed':'hdUsed',max=isExtra?(c.hdExtraCount||0):c.level,used=c[key]||0;
+      if(used>=max){toChat(`${c.name} has no d${sides} Hit Dice remaining!`);return;}
+      const roll=rollDie(sides),healing=Math.max(1,roll+conMod);c[key]=used+1;saveData();renderTab();
+      toChat(`${c.name} spends a d${sides} Hit Die: ${roll} + ${conMod} (CON) = ${healing} HP`);
+    }
+    function adjustHDUsed(isExtra,delta){const c=char(),key=isExtra?'hdExtraUsed':'hdUsed',max=isExtra?(c.hdExtraCount||0):c.level;c[key]=Math.max(0,Math.min(max,(c[key]||0)+delta));saveData();renderTab();}
+
+    // ── Default spell slot init ───────────────────────────
+    function initSpellSlots(c){
+      const type=CLASS_SLOT_TYPE[c.charClass]||'none';
+      const level=c.level||1;
+      if(type==='warlock'){
+        const wl=SLOT_TABLE_WARLOCK[Math.min(level,20)]||[1,1];
+        c.pactSlots={max:wl[0],current:wl[0],slotLevel:wl[1]};
+        c.spellSlots=[];
+      } else {
+        const table=getSlotTable(c.charClass,level);
+        if(table){
+          c.spellSlots=table.map(max=>({max,current:max}));
+        } else {
+          c.spellSlots=Array(9).fill(null).map(()=>({max:0,current:0}));
+        }
+        c.pactSlots=null;
+      }
+      if(!c.extraSlots) c.extraSlots=[];
+      if(!c.knownSpells) c.knownSpells={0:[],1:[],2:[],3:[],4:[],5:[],6:[],7:[],8:[],9:[]};
+      if(!c.concentrating) c.concentrating=null;
+    }
+
+    function newCharTemplate(fd){
+      const skillProfs={},saves={};
+      SKILLS.forEach(s=>skillProfs[s.name]={proficient:false,expertise:false});
+      ABILITIES.forEach(a=>saves[a]={proficient:false});
+      const acFormula=CLASS_UNARMORED[fd.charClass]||'standard';
+      const c={...fd,inspiration:false,hp:{max:fd.hpMax,current:fd.hpMax,temp:0},
+        hdUsed:0,hdExtraType:8,hdExtraCount:0,hdExtraUsed:0,saves,saveAddMods:{},skillProfs,skillAddMods:{},
+        spellAbility:CLASS_SPELL_ABILITY_MAP[fd.charClass]||'none',acFormula,acManual:10,
+        equippedArmor:null,equippedShield:null,
+        toolProfs:'',weaponProfs:'',armorProfs:'',languageProfs:'',
+        multiclass:'None', multiclassLevel:1,
+        inventory:[],feats:[],resources:[],weapons:[],dmgMods:[],
+        bio:{appearance:'',personality:'',backstory:'',bonds:'',flaws:'',ideals:'',allies:'',notes:''}};
+      initSpellSlots(c);
+      return c;
+    }
+
+    function ensureSpellData(c){
+      if(!c.spellSlots) initSpellSlots(c);
+      if(!c.knownSpells) c.knownSpells={0:[],1:[],2:[],3:[],4:[],5:[],6:[],7:[],8:[],9:[]};
+      if(!c.extraSlots) c.extraSlots=[];
+      if(c.concentrating===undefined) c.concentrating=null;
+    }
+
+    function renderSelector(){
+      const wrap=document.getElementById('char-select-wrap');if(!characters.length){wrap.innerHTML='';return;}
+      const opts=characters.map((c,i)=>({value:String(i),label:c.name}));
+      const csHtml=buildCustomSelect('char-switcher',opts,String(activeIndex),function(v){switchCharacter(v)});
+      wrap.innerHTML=csHtml+`<button class="secondary small" onclick="showForm()">+ New</button>`;
+    }
+    function switchCharacter(i){activeIndex=parseInt(i);saveData();showSheet();}
+    function switchTab(tab,el){activeTab=tab;document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');renderTab();}
+    function showSheet(){renderSelector();document.getElementById('tabs').style.display='flex';renderTab();}
+    function renderTab(){
+      const c=char();
+      if(activeTab==='info') renderInfoTab(c);
+      else if(activeTab==='abilities') renderAbilitiesTab(c);
+      else if(activeTab==='combat') renderCombatTab(c);
+      else if(activeTab==='spells') renderSpellsTab(c);
+    }
+    function fieldChange(path,value){const parts=path.split('.');let obj=char();for(let i=0;i<parts.length-1;i++)obj=obj[parts[i]];obj[parts[parts.length-1]]=value;saveData();}
+
+    // Delete helpers
+    function showDeleteCharConfirm(){
+      const ex=document.getElementById('delete-char-confirm');if(ex){ex.remove();return;}
+      const div=document.createElement('div');div.id='delete-char-confirm';div.className='delete-confirm';
+      div.innerHTML=`<span>Delete "${char().name}"? This cannot be undone.</span>
+        <button class="danger-confirm" onclick="doDeleteCharacter()">Yes, Delete</button>
+        <button class="cancel-btn" onclick="document.getElementById('delete-char-confirm').remove()">Cancel</button>`;
+      document.getElementById('delete-char-btn').after(div);
+    }
+    function doDeleteCharacter(){characters.splice(activeIndex,1);activeIndex=Math.max(0,activeIndex-1);saveData();if(!characters.length)showForm();else showSheet();}
+    function showDeleteWeaponConfirm(i){
+      const id='del-wpn-'+i,ex=document.getElementById(id);if(ex){ex.remove();return;}
+      const btn=document.getElementById('wpn-btn-'+i);if(!btn)return;
+      const div=document.createElement('div');div.id=id;div.className='delete-confirm';
+      div.innerHTML=`<span>Remove "${char().weapons[i].name}"?</span>
+        <button class="danger-confirm" onclick="doDeleteWeapon(${i})">Yes</button>
+        <button class="cancel-btn" onclick="document.getElementById('${id}').remove()">Cancel</button>`;
+      btn.closest('.weapon-card').appendChild(div);
+    }
+    function doDeleteWeapon(i){char().weapons.splice(i,1);saveData();renderTab();}
+
+    // Inventory
+    function onInventorySearch(value){
+      clearTimeout(searchTimer);
+      const dd=document.getElementById('inv-dropdown'),sp=document.getElementById('inv-spinner');
+      if(!dd)return;if(!value||value.length<2){dd.innerHTML='';if(sp)sp.textContent='';return;}
+      if(sp)sp.textContent='Searching...';
+      const inputEl=document.getElementById('inv-search-input');
+      searchTimer=setTimeout(async()=>{
+        const results=await compendiumSearch(value);if(sp)sp.textContent='';
+        const d=document.getElementById('inv-dropdown');if(!d)return;
+        if(!results.length){d.innerHTML=`<div class="inv-dropdown-empty">No results found</div>`;}
+        else{d.innerHTML=results.map(item=>`<div class="inv-dropdown-item" onclick="selectCompendiumItem('${item.index}','${item._source||'equipment'}')">${item.name}${item._source==='magic-item'?'<span style="float:right;font-size:9px;color:#cc88ff;">Magic</span>':''}</div>`).join('');}
+        positionDropdown('inv-dropdown', inputEl);
+      },350);
+    }
+    async function selectCompendiumItem(index, source){
+      document.getElementById('inv-dropdown').innerHTML='';
+      const inp=document.getElementById('inv-search-input');if(inp)inp.value='';
+      const sp=document.getElementById('inv-spinner');if(sp)sp.textContent='Loading...';
+      const apiItem=await compendiumFetch(index, source);if(sp)sp.textContent='';if(!apiItem)return;
+      const c=char();
+      const isMagicItem = source==='magic-item' || apiItem.equipment_category===undefined;
+      const category = isMagicItem ? 'misc' : getItemCategory(apiItem);
+      const isShield = !isMagicItem && category==='armor' && isShieldItem(apiItem);
+      // Auto-detect magic bonus from name
+      const magicMatch=(apiItem.name||'').match(/\+(\d)/);
+      const detectedMagicBonus=magicMatch?parseInt(magicMatch[1])||0:0;
+      c.inventory.push({qty:1,name:apiItem.name,weight:apiItem.weight||0,
+        cost:apiItem.cost?`${apiItem.cost.quantity}${apiItem.cost.unit}`:'',
+        category, isShield, compendiumIndex:index, _source:source||'equipment', _apiData:apiItem,
+        magicBonus:detectedMagicBonus});
+      if(!isMagicItem && category==='weapon'){
+        const wpn=apiItemToWeapon(apiItem,c.charClass);
+        wpn.magicBonus=detectedMagicBonus;
+        c.weapons.push(wpn);
+      }
+      saveData();renderTab();
+    }
+    function equipArmorFromInventory(invIndex){const c=char(),item=c.inventory[invIndex];if(!item._apiData)return;const armorData=apiItemToArmor(item._apiData);if(armorData.isShield)c.equippedShield=armorData;else c.equippedArmor=armorData;recalcAndSaveAC(c);renderTab();}
+    function unequipArmor(){const c=char();c.equippedArmor=null;recalcAndSaveAC(c);renderTab();}
+    function unequipShield(){const c=char();c.equippedShield=null;recalcAndSaveAC(c);renderTab();}
+    function updateArmorMagicBonus(isShield,value){const c=char(),slot=isShield?'equippedShield':'equippedArmor';if(!c[slot])return;c[slot].magicBonus=parseInt(value)||0;recalcAndSaveAC(c);const av=document.getElementById('ac-total-val'),ab=document.getElementById('ac-breakdown');const acResult=calcAC(c);if(av)av.textContent=acResult.total;if(ab)ab.textContent=acResult.breakdown;}
+    function setACFormula(value){const c=char();c.acFormula=value;if(value!=='manual')recalcAndSaveAC(c);else saveData();renderTab();}
+    function setManualAC(value){const c=char();c.acManual=parseInt(value)||10;c.ac=c.acManual;saveData();}
+    function showRemoveInvConfirm(i){
+      const id='inv-del-'+i,ex=document.getElementById(id);if(ex){ex.remove();return;}
+      const row=document.getElementById('inv-row-'+i);if(!row)return;
+      const item=char().inventory[i];
+      const label=item.name&&item.name.trim()?item.name:(item.category||'item');
+      const div=document.createElement('div');div.id=id;div.className='delete-confirm';
+      div.style.cssText='display:flex;align-items:center;gap:8px;flex-wrap:nowrap;padding:6px 10px;';
+      div.innerHTML=`<span style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:#cc8888;">Remove "${label}"?</span>
+        <button class="danger-confirm" style="white-space:nowrap;flex-shrink:0;" onclick="doRemoveInvItem(${i})">Yes, Remove</button>
+        <button class="cancel-btn" style="white-space:nowrap;flex-shrink:0;" onclick="document.getElementById('${id}').remove()">Cancel</button>`;
+      row.after(div);
+    }
+    function doRemoveInvItem(i){
+      const c=char(),item=c.inventory[i];
+      if(item.category==='weapon'&&item.compendiumIndex){const wi=c.weapons.findIndex(w=>w.compendiumIndex===item.compendiumIndex);if(wi!==-1)c.weapons.splice(wi,1);}
+      if(item.category==='armor'){if(!item.isShield&&c.equippedArmor?.compendiumIndex===item.compendiumIndex)c.equippedArmor=null;if(item.isShield&&c.equippedShield?.compendiumIndex===item.compendiumIndex)c.equippedShield=null;recalcAndSaveAC(c);}
+      c.inventory.splice(i,1);saveData();renderTab();
+    }
+    function addManualInventoryItem(){char().inventory.push({qty:1,name:'',weight:0,category:'misc'});saveData();renderTab();}
+    function updateInventory(i,field,value){char().inventory[i][field]=(field==='name'||field==='category')?value:parseFloat(value)||0;saveData();}
+
+    // ══════════════════════════════════════════════════════
+    // TAB 1: CHARACTER INFO
+    // ══════════════════════════════════════════════════════
+    function renderInfoTab(c){
+      const bio=c.bio||{};
+      document.getElementById('content').innerHTML=`
+        <div class="section-title">Identity</div>
+        <div class="field-row"><label>Name</label><input value="${c.name||''}" onchange="fieldChange('name',this.value)"></div>
+        <div class="field-row"><label>Class</label>
+${buildCustomSelect('char-class',['Barbarian','Bard','Cleric','Druid','Fighter','Monk','Paladin','Ranger','Rogue','Sorcerer','Warlock','Wizard'],c.charClass||'Barbarian',onClassChange)}</div>
+        <div class="field-row"><label>Subclass</label><input value="${c.subclass||''}" onchange="fieldChange('subclass',this.value)"></div>
+        <div class="field-row"><label>Level</label><input type="number" min="1" max="20" value="${c.level||1}" onchange="onLevelChange(parseInt(this.value))"></div>
+        <div class="field-row"><label>Multiclass</label>
+${buildCustomSelect('multiclass',['None','Barbarian','Bard','Cleric','Druid','Fighter','Monk','Paladin','Ranger','Rogue','Sorcerer','Warlock','Wizard'],c.multiclass||'None',onMulticlassChange)}</div>
+        <div class="field-row"><label>MC Level</label>
+          <input type="number" min="1" max="20" value="${c.multiclassLevel||1}" ${(c.multiclass||'None')==='None'?'disabled style="opacity:0.4"':''} onchange="onMulticlassLevelChange(parseInt(this.value))"></div>
+        <div class="field-row"><label>Race</label><input value="${c.race||''}" onchange="fieldChange('race',this.value)"></div>
+        <div class="field-row"><label>Subrace</label><input value="${c.subrace||''}" onchange="fieldChange('subrace',this.value)"></div>
+        <div class="field-row"><label>Creature Type</label><input value="${c.creatureType||'Humanoid'}" onchange="fieldChange('creatureType',this.value)"></div>
+        <div class="section-title">Biography</div>
+        ${[{key:'appearance',label:'Physical Appearance'},{key:'personality',label:'Personality Traits'},
+           {key:'ideals',label:'Ideals'},{key:'bonds',label:'Bonds'},{key:'flaws',label:'Flaws'},
+           {key:'backstory',label:'Backstory'},{key:'allies',label:'Allies & Organizations'},{key:'notes',label:'Notes'}]
+          .map(f=>`<div class="bio-field"><label>${f.label}</label><textarea onchange="updateBio('${f.key}',this.value)">${bio[f.key]||''}</textarea></div>`).join('')}
+        <div class="button-row" style="margin-top:20px;">
+          <button id="delete-char-btn" class="danger" onclick="showDeleteCharConfirm()">Delete Character</button>
+        </div>`;
+    }
+    function updateBio(f,v){if(!char().bio)char().bio={};char().bio[f]=v;saveData();}
+
+    // ── Class / Level change with slot recalc ─────────────
+    function onClassChange(newClass) {
+      const c = char();
+      c.charClass = newClass;
+      // Update spell ability default if not manually overridden
+      if (!c.spellAbilityManual) {
+        c.spellAbility = CLASS_SPELL_ABILITY_MAP[newClass] || 'none';
+      }
+      // Update unarmored formula
+      c.acFormula = CLASS_UNARMORED[newClass] || 'standard';
+      recalcAndSaveAC(c);
+      recalcSpellSlots(c);
+      saveData();
+      renderTab();
+    }
+
+    function onLevelChange(newLevel) {
+      if (!newLevel || newLevel < 1 || newLevel > 20) return;
+      const c = char();
+      c.level = newLevel;
+      recalcSpellSlots(c);
+      saveData();
+      renderTab();
+    }
+
+    function onMulticlassChange(newClass) {
+      const c = char();
+      c.multiclass = newClass;
+      if (newClass === 'None') {
+        c.multiclassLevel = 1;
+        // Clear pact slots if they were from multiclass warlock
+        if (c.charClass !== 'Warlock') c.pactSlots = null;
+      }
+      // Clear spell cache so it reloads with new multiclass
+      Object.keys(CLASS_SPELL_LIST_CACHE).forEach(k => delete CLASS_SPELL_LIST_CACHE[k]);
+      saveData();
+      renderTab();
+    }
+
+    function onMulticlassLevelChange(newLevel) {
+      if (!newLevel || newLevel < 1 || newLevel > 20) return;
+      const c = char();
+      c.multiclassLevel = newLevel;
+      // If multiclass is warlock, update pact slots
+      if (c.multiclass === 'Warlock') {
+        const wl = SLOT_TABLE_WARLOCK[Math.min(newLevel, 20)] || [1,1];
+        const prevCurrent = c.pactSlots?.current ?? wl[0];
+        c.pactSlots = { max: wl[0], current: Math.min(prevCurrent, wl[0]), slotLevel: wl[1], _warlockLevel: newLevel };
+      }
+      saveData();
+      renderTab();
+    }
+
+    // ── Custom dropdown (avoids scroll clipping) ──────────
+    let openCustomDropdown = null;
+    function openCustomSelect(triggerId, optionsId, triggerEl) {
+      if (openCustomDropdown && openCustomDropdown !== optionsId) {
+        const prev = document.getElementById(openCustomDropdown);
+        if (prev) prev.style.display = 'none';
+      }
+      const opts = document.getElementById(optionsId);
+      if (!opts) return;
+      if (opts.style.display === 'block') { opts.style.display = 'none'; openCustomDropdown = null; return; }
+      const rect = triggerEl.getBoundingClientRect();
+      const spaceBelow = window.innerHeight - rect.bottom;
+      opts.style.display = 'block';
+      opts.style.width = Math.max(rect.width, 120) + 'px';
+      opts.style.left = rect.left + 'px';
+      if (spaceBelow > 180 || spaceBelow > rect.top) {
+        opts.style.top = (rect.bottom + 2) + 'px'; opts.style.bottom = 'auto';
+      } else {
+        opts.style.top = 'auto'; opts.style.bottom = (window.innerHeight - rect.top + 2) + 'px';
+      }
+      openCustomDropdown = optionsId;
+    }
+    function selectCustomOption(triggerId, optionsId, value, label, callback) {
+      const trigger = document.getElementById(triggerId);
+      if (trigger) trigger.textContent = label || 'None';
+      const opts = document.getElementById(optionsId);
+      if (opts) { opts.style.display = 'none'; opts.querySelectorAll('.custom-select-option').forEach(o => o.classList.toggle('selected', o.dataset.val === value)); }
+      openCustomDropdown = null;
+      if (typeof callback === 'function') callback(value);
+    }
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.custom-select') && openCustomDropdown) {
+        const el = document.getElementById(openCustomDropdown);
+        if (el) el.style.display = 'none';
+        openCustomDropdown = null;
+      }
+    });
+    // Custom select callback registry
+    const _csCallbacks = {};
+
+    function buildCustomSelect(id, options, currentValue, callbackFn) {
+      const triggerId = 'cst-' + id;
+      const optionsId = 'cso-' + id;
+      if (typeof callbackFn === 'function') _csCallbacks[id] = callbackFn;
+      const normalised = options.map(o => {
+        if (typeof o === 'string' || typeof o === 'number') return {value:String(o), label:String(o)||'None'};
+        return {value:String(o.value ?? ''), label:String(o.label ?? o.value ?? 'None')};
+      });
+      const curStr = String(currentValue ?? '');
+      const currentOpt = normalised.find(o => o.value === curStr) || normalised[0] || {value:'',label:'Select...'};
+      const optRows = normalised.map(o =>
+        '<div class="custom-select-option' + (o.value===curStr?' selected':'') +
+        '" data-csid="' + id +
+        '" data-val="' + o.value.replace(/"/g,'&quot;') +
+        '" data-label="' + o.label.replace(/"/g,'&quot;') +
+        '" data-tid="' + triggerId +
+        '" data-oid="' + optionsId +
+        '" onclick="_csClick(this)">' + o.label + '</div>'
+      ).join('');
+      return '<div class="custom-select">' +
+        '<div class="custom-select-trigger" id="' + triggerId +
+        '" onclick="openCustomSelect(\'' + triggerId + '\',\'' + optionsId + '\',this)">' +
+        currentOpt.label +
+        '</div><div class="custom-select-options" id="' + optionsId + '" style="display:none">' +
+        optRows + '</div></div>';
+    }
+
+    function _csClick(el) {
+      const id = el.dataset.csid;
+      const val = el.dataset.val;
+      const label = el.dataset.label;
+      const trigger = document.getElementById(el.dataset.tid);
+      if (trigger) trigger.textContent = label;
+      const opts = document.getElementById(el.dataset.oid);
+      if (opts) {
+        opts.querySelectorAll('.custom-select-option').forEach(o => o.classList.toggle('selected', o.dataset.val === val));
+        opts.style.display = 'none';
+      }
+      openCustomDropdown = null;
+      if (_csCallbacks[id]) _csCallbacks[id](val);
+    }
+
+    // ── Dropdown positioning (prevent overflow) ───────────
+    function positionDropdown(dropdownId, inputEl) {
+      const dd = document.getElementById(dropdownId);
+      if (!dd || !inputEl) return;
+      const rect = inputEl.getBoundingClientRect();
+      const spaceBelow = window.innerHeight - rect.bottom;
+      const spaceAbove = rect.top;
+      const ddHeight = Math.min(220, dd.scrollHeight || 220);
+      dd.style.width = rect.width + 'px';
+      dd.style.left = rect.left + 'px';
+      if (spaceBelow >= ddHeight || spaceBelow >= spaceAbove) {
+        dd.style.top = (rect.bottom + 2) + 'px';
+        dd.style.bottom = 'auto';
+      } else {
+        dd.style.bottom = (window.innerHeight - rect.top + 2) + 'px';
+        dd.style.top = 'auto';
+      }
+    }
+    function rollAbilityCheck(ability) {
+      const c = char();
+      const mod = abilMod(c.abilities[ability]);
+      const result = rollD20WithMode();
+      const { msg, cls } = handleD20Result(result, mod, `${c.name} ${ABILITY_NAMES[ability]} Check`);
+      // Show on combat tab last-roll if available, otherwise just chat
+      showRollResult(msg, cls);
+    }
+
+    // ── Weapon name edit (separate from magic bonus) ──────
+    function updateWeaponName(i, value) {
+      char().weapons[i].name = value;
+      saveData();
+      // Don't re-render — just update the stat line
+      const statsEl = document.querySelector(`#wpn-btn-${i}`)?.closest('.weapon-card')?.querySelector('.weapon-stats');
+      // Magic bonus stays as-is regardless of name change
+    }
+
+    // Recalc spell slot MAXIMUMS based on class+level.
+    // Preserves current (used) slots — only adjusts max.
+    // If new max < current, clamps current down to new max.
+    function recalcSpellSlots(c) {
+      const type = CLASS_SLOT_TYPE[c.charClass] || 'none';
+      const level = c.level || 1;
+
+      if (type === 'warlock') {
+        const wl = SLOT_TABLE_WARLOCK[Math.min(level, 20)] || [1, 1];
+        const newMax = wl[0], newSlotLevel = wl[1];
+        if (!c.pactSlots) c.pactSlots = { max: newMax, current: newMax, slotLevel: newSlotLevel };
+        else {
+          c.pactSlots.max = newMax;
+          c.pactSlots.slotLevel = newSlotLevel;
+          c.pactSlots.current = Math.min(c.pactSlots.current, newMax);
+        }
+        c.spellSlots = [];
+        return;
+      }
+
+      const tableRow = getSlotTable(c.charClass, level);
+      if (!tableRow) {
+        // Non-caster — zero out slots
+        c.spellSlots = Array(9).fill(null).map(() => ({ max: 0, current: 0 }));
+        return;
+      }
+
+      if (!c.spellSlots || c.spellSlots.length !== 9) {
+        // Initialize fresh
+        c.spellSlots = tableRow.map(max => ({ max, current: max }));
+      } else {
+        // Update max only, clamp current
+        tableRow.forEach((newMax, i) => {
+          c.spellSlots[i].max = newMax;
+          c.spellSlots[i].current = Math.min(c.spellSlots[i].current, newMax);
+        });
+      }
+    }
+
+    // ══════════════════════════════════════════════════════
+    // TAB 2: ABILITIES & GEAR
+    // ══════════════════════════════════════════════════════
+    function renderAbilitiesTab(c){
+      const pp=10+skillBonus(c,'Perception');
+      const abilitiesHTML=ABILITIES.map(a=>`
+        <div class="stat-box">
+          <label style="cursor:pointer;text-decoration:underline dotted;" onclick="rollAbilityCheck('${a}')" title="Click to roll ${ABILITY_NAMES[a]} check">${ABILITY_NAMES[a]}</label>
+          <div class="stat-mod">${signedNumber(abilMod(c.abilities[a]))}</div>
+          <div class="stat-controls">
+            <button onclick="adjustStat('${a}',-1)">-</button>
+            <input type="number" value="${c.abilities[a]}" min="1" max="30" onchange="setStat('${a}',this.value)">
+            <button onclick="adjustStat('${a}',1)">+</button>
+          </div></div>`).join('');
+      const skillsHTML=SKILLS.map(s=>{
+        const p=((c.skillProfs||{})[s.name]||{}),val=skillBonus(c,s.name),am=(c.skillAddMods||{})[s.name]||'',sid=s.name.replace(/\s+/g,'-');
+        return `<tr>
+          <td style="text-align:center"><input type="checkbox" ${p.proficient?'checked':''} onchange="toggleSkill('${s.name}','proficient',this.checked)"></td>
+          <td style="text-align:center"><input type="checkbox" ${p.expertise?'checked':''} onchange="toggleSkill('${s.name}','expertise',this.checked)"></td>
+          <td class="skill-name" onclick="rollSkill('${s.name}')">${s.name}</td>
+          <td class="skill-ability">${ABILITY_NAMES[s.ability]}</td>
+          <td class="skill-addmod"><input type="number" id="skill-add-${sid}" value="${am}" placeholder="0" oninput="updateSkillAddMod('${s.name}',this.value)" onchange="updateSkillAddMod('${s.name}',this.value)"></td>
+          <td class="skill-total" id="skill-total-${sid}">${signedNumber(val)}</td>
+        </tr>`;
+      }).join('');
+      const invRows=(c.inventory||[]).map((item,i)=>{
+        const tag=item.category||'misc',canEquip=item.category==='armor'&&item._apiData;
+        const isEquipped=(!item.isShield&&c.equippedArmor?.compendiumIndex===item.compendiumIndex)||(item.isShield&&c.equippedShield?.compendiumIndex===item.compendiumIndex);
+        return `<tr id="inv-row-${i}">
+          <td><input type="number" value="${item.qty||1}" style="width:40px;text-align:center;" onchange="updateInventory(${i},'qty',this.value)"></td>
+          <td><input type="text" value="${item.name||''}" onchange="updateInventory(${i},'name',this.value)"></td>
+          <td style="text-align:center"><span class="inv-tag ${tag}">${tag}</span></td>
+          <td style="text-align:right"><input type="number" value="${item.weight||0}" style="width:46px;text-align:center;" onchange="updateInventory(${i},'weight',this.value)"></td>
+          <td style="text-align:right;white-space:nowrap;padding:2px;width:110px;min-width:110px;">
+            <span style="display:inline-block;min-width:72px;text-align:center;">
+              ${canEquip&&!isEquipped?`<button class="equip-btn" onclick="equipArmorFromInventory(${i})">${item.isShield?'Equip Shield':'Equip Armor'}</button>`:''}
+              ${isEquipped?`<span style="font-size:9px;color:var(--blue);font-family:var(--font-title);letter-spacing:1px;">EQUIPPED</span>`:''}
+            </span>
+            <button class="icon-btn remove" style="margin-left:4px" onclick="showRemoveInvConfirm(${i})">X</button>
+          </td></tr>`;
+      }).join('');
+      const featsHTML=(c.feats||[]).map((feat,i)=>`
+        <div class="feat-card">
+          <div class="feat-row">
+            <input type="text" value="${feat.name||''}" placeholder="Feat name" onchange="updateFeat(${i},'name',this.value)">
+            <button class="icon-btn" title="Post to chat" onclick="postFeatToChat(${i})">Chat</button>
+            <button class="icon-btn remove" onclick="showRemoveFeatConfirm(${i})">X</button>
+          </div>
+          <div class="feat-row">
+            <input type="text" value="${feat.source||''}" placeholder="Source (e.g. PHB)" onchange="updateFeat(${i},'source',this.value)">
+            <input type="text" value="${feat.prereq||''}" placeholder="Prerequisite" onchange="updateFeat(${i},'prereq',this.value)">
+          </div>
+          <textarea placeholder="Description..." onchange="updateFeat(${i},'description',this.value)">${feat.description||''}</textarea>
+          <div id="feat-del-${i}"></div>
+        </div>`).join('');
+      document.getElementById('content').innerHTML=`
+        <div class="section-title">Ability Scores</div>
+        <div class="stat-grid">${abilitiesHTML}</div>
+        <div class="section-title">Passive Perception</div>
+        <div style="font-size:20px;font-weight:bold;color:#c9a84c;margin-bottom:8px;">${pp}</div>
+        <div class="section-title">Skills</div>
+        <table class="skill-table">
+          <thead><tr><th class="center" style="width:26px;">Prof</th><th class="center" style="width:26px;">Exp</th><th>Skill</th><th class="center" style="width:30px;">Abl</th><th class="center" style="width:64px;">Add. Mod</th><th class="right" style="width:52px;">Total</th></tr></thead>
+          <tbody>${skillsHTML}</tbody>
+        </table>
+        <div class="section-title clickable" onclick="postToolProfsToChat()">Tool Proficiencies (click to post)</div>
+        <textarea style="width:100%;background:var(--bg-surface);border:1px solid var(--border);color:var(--text);padding:8px 10px;border-radius:3px;font-size:13px;resize:vertical;min-height:40px;font-family:var(--font-body);line-height:1.6;" onchange="fieldChange('toolProfs',this.value)">${c.toolProfs||''}</textarea>
+        <div class="section-title clickable" onclick="postWeaponProfsToChat()">Weapon Proficiencies (click to post)</div>
+        <textarea style="width:100%;background:var(--bg-surface);border:1px solid var(--border);color:var(--text);padding:8px 10px;border-radius:3px;font-size:13px;resize:vertical;min-height:40px;font-family:var(--font-body);line-height:1.6;" onchange="fieldChange('weaponProfs',this.value)">${c.weaponProfs||''}</textarea>
+        <div class="section-title clickable" onclick="postArmorProfsToChat()">Armor Proficiencies (click to post)</div>
+        <textarea style="width:100%;background:var(--bg-surface);border:1px solid var(--border);color:var(--text);padding:8px 10px;border-radius:3px;font-size:13px;resize:vertical;min-height:40px;font-family:var(--font-body);line-height:1.6;" onchange="fieldChange('armorProfs',this.value)">${c.armorProfs||''}</textarea>
+        <div class="section-title clickable" onclick="postLanguageProfsToChat()">Language Proficiencies (click to post)</div>
+        <textarea style="width:100%;background:var(--bg-surface);border:1px solid var(--border);color:var(--text);padding:8px 10px;border-radius:3px;font-size:13px;resize:vertical;min-height:40px;font-family:var(--font-body);line-height:1.6;" onchange="fieldChange('languageProfs',this.value)">${c.languageProfs||''}</textarea>
+        <div class="section-title">Inventory</div>
+        <div class="inv-search-wrap">
+          <input id="inv-search-input" type="text" placeholder="Search SRD items (type 2+ letters)..." oninput="onInventorySearch(this.value)">
+          <div id="inv-dropdown" class="inv-dropdown"></div>
+        </div>
+        <div id="inv-spinner" class="inv-spinner"></div>
+        <table class="inv-table">
+          <thead><tr><th style="width:44px;">Qty</th><th>Item</th><th style="width:60px;text-align:center;">Type</th><th style="width:50px;text-align:right;">lbs</th><th style="width:100px;"></th></tr></thead>
+          <tbody>${invRows}</tbody>
+        </table>
+        <button class="secondary small" style="margin-top:4px" onclick="addManualInventoryItem()">+ Add Manually</button>
+        <div class="section-title">Feats</div>
+        <div class="inv-search-wrap">
+          <input id="feat-search-input" type="text" placeholder="Search SRD feats by name (type 2+ letters)..." oninput="onFeatSearch(this.value)">
+          <div id="feat-dropdown" class="inv-dropdown"></div>
+        </div>
+        <div id="feats-list">${featsHTML}</div>
+        <button class="secondary small" style="margin-top:4px" onclick="addFeat()">+ Add Manually</button>`;
+    }
+
+    // ══════════════════════════════════════════════════════
+    // TAB 3: COMBAT
+    // ══════════════════════════════════════════════════════
+    function renderCombatTab(c){
+      const prof=profBonus(c.level),init=abilMod(c.abilities.dex);
+      const hitDie=getClassHitDie(c),hdRem=c.level-(c.hdUsed||0),hdxRem=(c.hdExtraCount||0)-(c.hdExtraUsed||0);
+      const acResult=calcAC(c),isManual=c.acFormula==='manual',hasArmor=!!c.equippedArmor,hasShield=!!c.equippedShield;
+      const savesHTML=ABILITIES.map(a=>{const p=c.saves[a]||{},val=saveBonus(c,a),am=(c.saveAddMods||{})[a]||'';return `<tr><td style="text-align:center"><input type="checkbox" ${p.proficient?'checked':''} onchange="toggleSave('${a}',this.checked)"></td><td class="save-name" onclick="rollSave('${a}')">${ABILITY_NAMES[a]}</td><td class="save-addmod"><input type="number" id="save-add-${a}" value="${am}" placeholder="0" oninput="updateSaveAddMod('${a}',this.value)" onchange="updateSaveAddMod('${a}',this.value)"></td><td class="save-total" id="save-total-${a}">${signedNumber(val)}</td></tr>`;}).join('');
+      const resourcesHTML=(c.resources||[]).map((r,i)=>`<div class="resource-card">
+          <input type="text" value="${r.name||''}" placeholder="Resource name" onchange="updateResource(${i},'name',this.value)">
+          <input type="number" value="${r.current||0}" onchange="updateResource(${i},'current',this.value)">
+          <input type="number" value="${r.max||0}" onchange="updateResource(${i},'max',this.value)">
+          <label style="display:flex;align-items:center;gap:3px;font-size:9px;color:var(--text-muted);white-space:nowrap;cursor:pointer;font-family:var(--font-title);" title="Restores on Short Rest">
+            <input type="checkbox" ${r.shortRest?'checked':''} onchange="updateResource(${i},'shortRest',this.checked)" style="accent-color:#4a9adc;width:12px;height:12px;"> SR
+          </label>
+          <button class="icon-btn remove" onclick="showRemoveResourceConfirm(${i})">X</button>
+        </div>`).join('');
+      const dmgModsHTML=(c.dmgMods||[]).map((m,i)=>{const dtOpts=DAMAGE_TYPES.map(t=>`<option value="${t}" ${m.damageType===t?'selected':''}>${t}</option>`).join('');return `<div class="dmg-mod-card"><input type="checkbox" ${m.enabled?'checked':''} onchange="updateDmgMod(${i},'enabled',this.checked)"><input type="text" value="${m.name||''}" placeholder="Name" onchange="updateDmgMod(${i},'name',this.value)"><input type="text" value="${m.formula||''}" placeholder="1d6" onchange="updateDmgMod(${i},'formula',this.value)">${buildCustomSelect('dmgmod-type-'+i,['slashing','piercing','bludgeoning','fire','cold','lightning','poison','necrotic','radiant','psychic','thunder','acid','force'],m.damageType||'necrotic',function(v){updateDmgMod(i,'damageType',v)})}<button class="icon-btn remove" onclick="removeDmgMod(${i})">X</button></div>`;}).join('');
+      const formulaOpts=[{v:'standard',l:'Standard (10+DEX)'},{v:'barbarian',l:'Barbarian (10+DEX+CON)'},{v:'monk',l:'Monk (10+DEX+WIS)'},{v:'manual',l:'Manual Override'}].map(o=>`<option value="${o.v}" ${(c.acFormula||'standard')===o.v?'selected':''}>${o.l}</option>`).join('');
+      const hdxDiceOpts=[4,6,8,10,12].map(d=>`<option value="${d}" ${(c.hdExtraType||8)===d?'selected':''}>d${d}</option>`).join('');
+      const weaponsHTML=!(c.weapons||[]).length?`<div style="color:var(--text-muted);font-size:12px;margin-bottom:8px;font-style:italic;">No weapons yet. Search inventory or add manually.</div>`:c.weapons.map((w,i)=>{
+        const atkB=abilMod(c.abilities[w.attackAbility])+(w.proficient?profBonus(c.level):0),dmgB=abilMod(c.abilities[w.damageAbility]);
+        const atkOpts=['str','dex','int','wis','cha'].map(a=>`<option value="${a}" ${w.attackAbility===a?'selected':''}>${ABILITY_NAMES[a]}</option>`).join('');
+        const dmgAbilOpts=['str','dex','int','wis','cha'].map(a=>`<option value="${a}" ${w.damageAbility===a?'selected':''}>${ABILITY_NAMES[a]}</option>`).join('');
+        const diceOpts=['1d4','1d6','1d8','1d10','1d12','2d6','2d8'].map(d=>`<option value="${d}" ${w.damageRoll===d?'selected':''}>${d}</option>`).join('');
+        const dtOpts=DAMAGE_TYPES.map(t=>`<option value="${t}" ${w.damageType===t?'selected':''}>${t}</option>`).join('');
+        const secDiceOpts=['','1d4','1d6','1d8','1d10','1d12','2d6','2d8'].map(d=>`<option value="${d}" ${(w.secDamageRoll||'')===d?'selected':''}>${d||'None'}</option>`).join('');
+        const secDtOpts=DAMAGE_TYPES.map(t=>`<option value="${t}" ${(w.secDamageType||'fire')===t?'selected':''}>${t}</option>`).join('');
+        return `<div class="weapon-card">
+            <div class="weapon-name-row">
+              <input type="text" value="${w.name}" style="flex:1;background:var(--bg-surface);border:1px solid var(--border-gold);color:var(--gold-pale);padding:4px 8px;border-radius:3px;font-size:14px;font-weight:bold;font-family:var(--font-title);" onchange="updateWeaponName(${i},this.value)">
+              ${w.proficient?'<span style="font-size:10px;color:#4acc84;">PROF</span>':''}
+            </div>
+            ${w.properties?`<div class="weapon-props">${w.properties}</div>`:''}
+            <div class="weapon-edit-row">
+              <label>Magic Bonus</label>
+              <input type="number" min="0" max="3" value="${w.magicBonus||0}" style="flex:0 0 50px;text-align:center;" onchange="updateWeapon(${i},'magicBonus',parseInt(this.value)||0);renderTab()">
+              <label style="margin-left:8px;">Attack: ${signedNumber(atkB+(w.magicBonus||0))}</label>
+            </div>
+            <div class="weapon-section-label">Primary Damage</div>
+            <div class="weapon-edit-row">
+              <label>Atk Ability</label>${buildCustomSelect('wpn-atk-'+i,[{value:'str',label:'STR'},{value:'dex',label:'DEX'},{value:'int',label:'INT'},{value:'wis',label:'WIS'},{value:'cha',label:'CHA'}],w.attackAbility,function(v){updateWeapon(i,'attackAbility',v)})}
+              <label>Dmg Ability</label>${buildCustomSelect('wpn-dmg-'+i,[{value:'str',label:'STR'},{value:'dex',label:'DEX'},{value:'int',label:'INT'},{value:'wis',label:'WIS'},{value:'cha',label:'CHA'}],w.damageAbility,function(v){updateWeapon(i,'damageAbility',v)})}
+            </div>
+            <div class="weapon-edit-row">
+              <label>Damage Dice</label>${buildCustomSelect('wpn-dice-'+i,['1d4','1d6','1d8','1d10','1d12','2d6','2d8'],w.damageRoll,function(v){updateWeapon(i,'damageRoll',v)})}
+              <label>Damage Type</label>${buildCustomSelect('wpn-dtype-'+i,['slashing','piercing','bludgeoning','fire','cold','lightning','poison','necrotic','radiant','psychic','thunder','acid','force'],w.damageType,function(v){updateWeapon(i,'damageType',v)})}
+            </div>
+            <div class="weapon-edit-row">
+              <label>Prof</label>${buildCustomSelect('wpn-prof-'+i,[{value:'true',label:'Yes'},{value:'false',label:'No'}],w.proficient?'true':'false',function(v){updateWeapon(i,'proficient',v==='true')})}
+              ${w.range?`<label>Range</label><input type="text" value="${w.range}" onchange="updateWeapon(${i},'range',this.value)">`:''} 
+            </div>
+            <hr class="weapon-divider">
+            <div class="weapon-section-label">Secondary Damage (optional)</div>
+            <div class="weapon-edit-row">
+              <label>Sec. Dice</label>
+              ${buildCustomSelect('sec-dice-'+i,[{value:'',label:'None'},{value:'1d4',label:'1d4'},{value:'1d6',label:'1d6'},{value:'1d8',label:'1d8'},{value:'1d10',label:'1d10'},{value:'1d12',label:'1d12'},{value:'2d6',label:'2d6'},{value:'2d8',label:'2d8'}],w.secDamageRoll||'',function(v){updateWeapon(i,'secDamageRoll',v)})}
+              <label>Sec. Type</label>
+              ${buildCustomSelect('sec-type-'+i,['slashing','piercing','bludgeoning','fire','cold','lightning','poison','necrotic','radiant','psychic','thunder','acid','force'],w.secDamageType||'fire',function(v){updateWeapon(i,'secDamageType',v)})}
+            </div>
+            <div class="roll-buttons">
+              <button class="primary small" onclick="rollAttack(${i})">Attack</button>
+              <button class="secondary small" onclick="rollDamage(${i})">Damage</button>
+              <button id="wpn-btn-${i}" class="danger small" onclick="showDeleteWeaponConfirm(${i})">Remove</button>
+            </div>
+          </div>`;
+      }).join('');
+      document.getElementById('content').innerHTML=`
+        <div class="section-title">Core Stats</div>
+        <div class="badge-row">
+          <div class="badge clickable" onclick="rollInitiative()" title="Click to roll d20 + DEX + Additional">
+            <label style="cursor:pointer;">Initiative (click)</label>
+            <div class="badge-val">${signedNumber(init + (c.initiativeBonus||0))}</div>
+            <div style="font-size:9px;color:var(--text-muted);margin-top:2px;">DEX ${signedNumber(init)}${c.initiativeBonus?' + '+c.initiativeBonus+' bonus':''}</div>
+          </div>
+          <div class="badge" style="min-width:110px;">
+            <label>Additional Init.</label>
+            <div class="hp-controls" style="justify-content:center;margin-top:4px;">
+              <button onclick="adjustAdditionalInit(-1)" style="width:18px;height:18px;font-size:11px;line-height:18px;">-</button>
+              <input type="number" value="${c.initiativeBonus||0}" onchange="fieldChange('initiativeBonus',parseInt(this.value)||0);renderTab()" style="width:38px;text-align:center;font-size:14px;font-weight:bold;color:var(--gold);">
+              <button onclick="adjustAdditionalInit(1)" style="width:18px;height:18px;font-size:11px;line-height:18px;">+</button>
+            </div>
+          </div>
+          <div class="badge"><label>Speed (ft)</label><input type="number" value="${c.speed||30}" onchange="fieldChange('speed',parseInt(this.value))"></div>
+          <div class="badge"><label>Prof Bonus</label><div class="badge-val">${signedNumber(prof)}</div></div>
+          <div class="inspiration-btn ${c.inspiration?'active':''}" onclick="toggleInspiration()"><label>Inspiration</label><div class="insp-icon">${c.inspiration?'ON':'OFF'}</div></div>
+        </div>
+        <div class="section-title">Armor Class</div>
+        <div class="ac-section">
+          <div class="ac-total-row"><div class="ac-total-box"><label>Total AC</label><div class="ac-total-val" id="ac-total-val">${acResult.total}</div></div><div class="ac-breakdown" id="ac-breakdown">${acResult.breakdown}</div></div>
+          <div class="ac-formula-row"><label>Unarmored Formula</label>${hasArmor?'<span style="font-size:11px;color:var(--text-muted);font-style:italic;">Remove armor to change</span>':buildCustomSelect('ac-formula',[{value:'standard',label:'Standard (10+DEX)'},{value:'barbarian',label:'Barbarian (10+DEX+CON)'},{value:'monk',label:'Monk (10+DEX+WIS)'},{value:'manual',label:'Manual Override'}],c.acFormula||'standard',setACFormula)}</div>
+          ${isManual?`<div class="ac-formula-row"><label>Manual AC</label><input type="number" value="${c.acManual||10}" style="flex:0 0 70px;text-align:center;" onchange="setManualAC(this.value)"></div>`:''}
+          <div class="ac-slot"><div class="ac-slot-header"><span class="ac-slot-title">Armor Slot</span>${hasArmor?`<button class="danger small" onclick="unequipArmor()">Unequip</button>`:''}</div>${hasArmor?`<div class="ac-slot-name">${c.equippedArmor.name}</div><div style="font-size:10px;color:var(--text-muted);margin:3px 0;">${c.equippedArmor.armorCategory}${c.equippedArmor.strReq?` | STR ${c.equippedArmor.strReq} req`:''}${c.equippedArmor.stealthDisadvantage?' | Stealth Disadv.':''}</div><div class="ac-slot-fields"><label>Magic Bonus</label><input type="number" value="${c.equippedArmor.magicBonus||0}" min="0" max="10" oninput="updateArmorMagicBonus(false,this.value)" onchange="updateArmorMagicBonus(false,this.value)"></div>`:`<div class="ac-slot-empty">No armor equipped. Use Abilities &amp; Gear tab to equip.</div>`}</div>
+          <div class="ac-slot"><div class="ac-slot-header"><span class="ac-slot-title">Shield Slot</span>${hasShield?`<button class="danger small" onclick="unequipShield()">Unequip</button>`:''}</div>${hasShield?`<div class="ac-slot-name">${c.equippedShield.name}</div><div class="ac-slot-fields"><label>Magic Bonus</label><input type="number" value="${c.equippedShield.magicBonus||0}" min="0" max="10" oninput="updateArmorMagicBonus(true,this.value)" onchange="updateArmorMagicBonus(true,this.value)"></div>`:`<div class="ac-slot-empty">No shield equipped.</div>`}</div>
+        </div>
+        <div class="section-title">Hit Points</div>
+        <div class="hp-grid">
+          <div class="hp-box"><label>Max HP</label><div class="hp-controls"><button onclick="adjustMaxHP(-1)">-</button><input type="number" value="${c.hp.max}" onchange="fieldChange('hp.max',parseInt(this.value))"><button onclick="adjustMaxHP(1)">+</button></div></div>
+          <div class="hp-box"><label>Current HP</label><div class="hp-controls"><button onclick="adjustHP(-1)">-</button><input type="number" value="${c.hp.current}" onchange="fieldChange('hp.current',parseInt(this.value))"><button onclick="adjustHP(1)">+</button></div></div>
+          <div class="hp-box"><label>Temp HP</label><div class="hp-controls"><button onclick="adjustTempHP(-1)">-</button><input type="number" value="${c.hp.temp||0}" onchange="fieldChange('hp.temp',parseInt(this.value))"><button onclick="adjustTempHP(1)">+</button></div></div>
+        </div>
+        <div class="section-title">Hit Dice</div>
+        <div class="hd-grid">
+          <div class="hd-box">
+            <label>Class Hit Dice</label>
+            <div class="hd-type-row">
+              <div class="hd-type">d${hitDie}</div>
+            </div>
+            <div class="hd-remaining">${hdRem} / ${c.level} remaining</div>
+            <div class="hd-controls"><button onclick="adjustHDUsed(false,1)">-</button><input type="number" value="${hdRem}" readonly style="color:var(--gold);cursor:default;background:var(--bg-surface);border:1px solid var(--border);"><button onclick="adjustHDUsed(false,-1)">+</button></div>
+            <button class="hd-roll-btn" onclick="rollHitDie(${hitDie},false)">Roll d${hitDie} + CON</button>
+          </div>
+          <div class="hd-box">
+            <label>Additional Hit Dice</label>
+            <div class="hd-type-row">
+              ${buildCustomSelect('hd-extra-type',[{value:'4',label:'d4'},{value:'6',label:'d6'},{value:'8',label:'d8'},{value:'10',label:'d10'},{value:'12',label:'d12'}],String(c.hdExtraType||8),function(v){fieldChange('hdExtraType',parseInt(v))})}
+              <span style="font-size:10px;color:var(--text-muted);white-space:nowrap;">Total:</span>
+              <input type="number" min="0" value="${c.hdExtraCount||0}" style="width:44px;background:var(--bg-surface);border:1px solid var(--border);color:var(--text);border-radius:3px;font-size:12px;text-align:center;padding:2px;" onchange="fieldChange('hdExtraCount',parseInt(this.value)||0);renderTab()">
+            </div>
+            <div class="hd-remaining">${hdxRem} / ${c.hdExtraCount||0} remaining</div>
+            <div class="hd-controls"><button onclick="adjustHDUsed(true,1)">-</button><input type="number" value="${hdxRem}" readonly style="color:var(--gold);cursor:default;background:var(--bg-surface);border:1px solid var(--border);"><button onclick="adjustHDUsed(true,-1)">+</button></div>
+            <button class="hd-roll-btn" onclick="rollHitDie(${c.hdExtraType||8},true)">Roll d${c.hdExtraType||8} + CON</button>
+          </div>
+        </div>
+        <div class="section-title">Saving Throws</div>
+        <table class="save-table">
+          <thead><tr><th class="center" style="width:26px;">Prof</th><th style="padding-left:10px;">Ability</th><th class="center" style="width:64px;">Add. Mod</th><th class="right" style="width:52px;">Total</th></tr></thead>
+          <tbody>${savesHTML}</tbody>
+        </table>
+        <div class="section-title">Custom Resources</div>
+        <div style="display:grid;grid-template-columns:1fr 50px 50px 28px;gap:4px;margin-bottom:4px;"><span style="font-size:9px;color:var(--gold-dim);font-family:var(--font-title);letter-spacing:1px;">Name</span><span style="font-size:9px;color:var(--gold-dim);font-family:var(--font-title);text-align:center;">Cur</span><span style="font-size:9px;color:var(--gold-dim);font-family:var(--font-title);text-align:center;">Max</span><span></span></div>
+        <div id="resources-list">${resourcesHTML}</div>
+        <button class="secondary small" onclick="addResource()">+ Add Resource</button>
+        <div class="section-title">Global Damage Modifiers</div>
+        <div class="dmg-mod-section">
+          <div class="dmg-mod-header"><span>On</span><span>Name</span><span>Formula</span><span>Type</span><span></span></div>
+          ${dmgModsHTML}${!(c.dmgMods||[]).length?`<div style="font-size:11px;color:#666;font-style:italic;margin-bottom:6px;">No modifiers added.</div>`:''}
+          <button class="secondary small" style="margin-top:4px" onclick="addDmgMod()">+ Add Modifier</button>
+        </div>
+        <div class="section-title">Weapons</div>
+        ${weaponsHTML}
+        <button class="secondary small" onclick="showManualWeaponForm()">+ Add Weapon Manually</button>
+        <div id="weapon-form"></div>
+        <div class="last-roll-display normal" id="last-roll"></div>`;
+    }
+
+    // ══════════════════════════════════════════════════════
+    // TAB 4: SPELLS
+    // ══════════════════════════════════════════════════════
+    async function renderSpellsTab(c){
+      ensureSpellData(c);
+      const dc=spellSaveDC(c), atkBonus=spellAttackBonus(c);
+      const isWarlock=c.charClass==='Warlock';
+      const isClericDruid=CLERIC_DRUID.includes(c.charClass);
+      const slotType=CLASS_SLOT_TYPE[c.charClass]||'none';
+      const spellOpts=[{v:'none',l:'None'},{v:'str',l:'STR'},{v:'dex',l:'DEX'},{v:'con',l:'CON'},{v:'int',l:'INT'},{v:'wis',l:'WIS'},{v:'cha',l:'CHA'}].map(o=>`<option value="${o.v}" ${(c.spellAbility||'none')===o.v?'selected':''}>${o.l}</option>`).join('');
+
+      // Concentration
+      const concName=c.concentrating?.name||null;
+      const concHTML=`<div class="conc-tracker ${concName?'':'empty'}">
+        <span class="conc-label">Concentration</span>
+        ${concName?`<span class="conc-spell">${concName}</span><button class="danger small" onclick="endConcentration()">End</button>`:`<span class="conc-none">Not concentrating</span>`}
+      </div>`;
+
+      // Spell slots
+      let slotsHTML='';
+      if(isWarlock){
+        const ps=c.pactSlots||{max:1,current:1,slotLevel:1};
+        const pips=Array(ps.max).fill(0).map((_,i)=>`<div class="pact-pip ${i>=ps.current?'used':''}" onclick="togglePactSlot(${i})"></div>`).join('');
+        slotsHTML=`<div class="pact-section"><div class="pact-title">Pact Magic Slots - ${['','1st','2nd','3rd','4th','5th'][ps.slotLevel]||''} level</div><div class="pact-row"><label>Slot Level</label>${buildCustomSelect('pact-slot-level',[{value:'1',label:'1st'},{value:'2',label:'2nd'},{value:'3',label:'3rd'},{value:'4',label:'4th'},{value:'5',label:'5th'}],String(ps.slotLevel||1),function(v){updatePactSlots('slotLevel',parseInt(v))})}<label>Max Slots</label><input type="number" min="0" max="4" value="${ps.max}" onchange="updatePactSlots('max',parseInt(this.value));renderTab()"></div><div class="pact-pips" style="margin-top:8px;">${pips}</div></div>`;
+      } else if(slotType!=='none'){
+        const slots=c.spellSlots||[];
+        const levelNames=['1st','2nd','3rd','4th','5th','6th','7th','8th','9th'];
+        const slotRows=slots.map((sl,i)=>{
+          if(!sl||sl.max===0)return '';
+          const cur=sl.current||0,max=sl.max||0;
+          const pips=Array(max).fill(0).map((_,j)=>`<div class="slot-pip ${j>=cur?'used':''}" onclick="toggleSpellSlot(${i},${j})"></div>`).join('');
+          return `<div class="slot-row"><span class="slot-label">${levelNames[i]}</span><div class="slot-pips">${pips}</div><div class="slot-max-controls"><button onclick="adjustSlotMax(${i},-1)">-</button><input class="slot-max-input" type="number" min="0" max="9" value="${max}" onchange="updateSlotMax(${i},this.value)"><button onclick="adjustSlotMax(${i},1)">+</button></div></div>`;
+        }).join('');
+        slotsHTML=`<div class="slot-section">${slotRows||'<div style="color:#666;font-size:11px;">No spell slots at this level.</div>'}</div>`;
+      } else {
+        slotsHTML=`<div style="color:#666;font-size:11px;font-style:italic;">This class does not use spell slots.</div>`;
+      }
+
+      // Pact magic: show if class OR multiclass is Warlock
+      const multiclassIsWarlock = (c.multiclass||'None') === 'Warlock';
+      const showPactMagic = isWarlock || multiclassIsWarlock;
+      // Warlock level: use character level if pure warlock, multiclass level if multiclassing
+      const warlockLevel = isWarlock ? (c.level||1) : (c.multiclassLevel||1);
+      let warlockPactHTML = '';
+      if (showPactMagic && !isWarlock) {
+        // Multiclass warlock pact slots
+        const wl = SLOT_TABLE_WARLOCK[Math.min(warlockLevel, 20)] || [1,1];
+        const wMax = wl[0], wSlotLevel = wl[1];
+        if (!c.pactSlots || c.pactSlots._warlockLevel !== warlockLevel) {
+          const prevCurrent = c.pactSlots?.current ?? wMax;
+          c.pactSlots = { max: wMax, current: Math.min(prevCurrent, wMax), slotLevel: wSlotLevel, _warlockLevel: warlockLevel };
+          saveData();
+        }
+        const ps = c.pactSlots;
+        const pips = Array(ps.max).fill(0).map((_,pi) => `<div class="pact-pip ${pi>=ps.current?'used':''}" onclick="togglePactSlot(${pi})"></div>`).join('');
+        warlockPactHTML = `<div class="pact-section">
+          <div class="pact-title">Pact Magic (Warlock ${warlockLevel}) - ${['','1st','2nd','3rd','4th','5th'][ps.slotLevel]||''} level slots</div>
+          <div class="pact-row" style="margin-bottom:6px;">
+            <label>${ps.max} slot${ps.max!==1?'s':''} at ${['','1st','2nd','3rd','4th','5th'][ps.slotLevel]||''} level (adjust Multiclass Level in Character Info)</label>
+          </div>
+          <div class="pact-pips">${pips}</div>
+        </div>`;
+      }
+
+      document.getElementById('content').innerHTML=`
+        <div class="section-title">Spellcasting</div>
+        <div class="field-row"><label>Spell Ability</label>${buildCustomSelect('spell-ability',[{value:'none',label:'None'},{value:'str',label:'STR'},{value:'dex',label:'DEX'},{value:'con',label:'CON'},{value:'int',label:'INT'},{value:'wis',label:'WIS'},{value:'cha',label:'CHA'}],c.spellAbility||'none',function(v){fieldChange('spellAbility',v);renderTab()})}</div>
+        <div class="spell-meta-bar">
+          <div class="spell-meta-box"><label>Spell Save DC</label><div class="val">${dc}</div></div>
+          <div class="spell-meta-box"><label>Spell Attack Bonus</label><div class="val">${atkBonus!==null?signedNumber(atkBonus):'--'}</div></div>
+        </div>
+        <div class="section-title">Concentration</div>
+        ${concHTML}
+        <div class="section-title">Spell Slots</div>
+        ${slotsHTML}
+        ${(showPactMagic&&!isWarlock)?`<div class="section-title">Warlock Pact Magic</div>${warlockPactHTML}`:''}
+        <div class="section-title" id="known-spells-title">Known Spells</div>
+        <div id="prepared-spells-section"><div style="color:#666;font-size:11px;font-style:italic;padding:4px 0;">No spells added yet. Use the Class Spell List below.</div></div>
+        <div class="section-title" style="margin-top:16px;">Class Spell List</div>
+        <div class="spells-loading" id="spells-loading-area">
+          <div style="font-size:11px;color:#888;">Fetching spell list from SRD...</div>
+          <div class="spells-loading-bar"><div class="spells-loading-fill" id="spells-loading-fill" style="width:0%"></div></div>
+        </div>
+        <div id="spells-list-content" style="display:none"></div>
+        <div class="last-roll-display normal" id="last-roll" style="margin-top:10px;"></div>
+      `;
+
+      loadAllSpells(c, isClericDruid);
+    }
+
+    async function loadAllSpells(c, isClericDruid){
+      const levels=[0,1,2,3,4,5,6,7,8,9];
+      const levelNames=['Cantrips','1st Level','2nd Level','3rd Level','4th Level','5th Level','6th Level','7th Level','8th Level','9th Level'];
+      const fill=document.getElementById('spells-loading-fill');
+      const area=document.getElementById('spells-loading-area');
+      const content=document.getElementById('spells-list-content');
+      if(!content)return;
+      let allLevelData=[];
+      // Determine which classes to load spells for
+      // Build list of classes to load spells for
+      const classesToLoad = [];
+      const primaryType = CLASS_SLOT_TYPE[c.charClass]||'none';
+      if(primaryType !== 'none') classesToLoad.push(c.charClass);
+      // Multiclass
+      if(c.multiclass && c.multiclass !== 'None') {
+        const mcType = CLASS_SLOT_TYPE[c.multiclass]||'none';
+        if(mcType !== 'none' && c.multiclass !== c.charClass) classesToLoad.push(c.multiclass);
+      }
+
+      for(let i=0;i<levels.length;i++){
+        const level=levels[i];
+        let spellList=[];
+        for(const cls of classesToLoad){
+          const clsSpells=await loadClassSpells(cls,level);
+          const seen=new Set(spellList.map(s=>s.index));
+          clsSpells.forEach(s=>{ if(!seen.has(s.index)) spellList.push(s); });
+        }
+        allLevelData.push({level,name:levelNames[i],classSpells:spellList});
+        if(fill)fill.style.width=`${Math.round((i+1)/levels.length*100)}%`;
+      }
+      if(area)area.style.display='none';
+      if(content){
+        content.style.display='block';
+        content.innerHTML=allLevelData.map(ld=>buildSpellListSection(c,ld.level,ld.name,ld.classSpells)).join('');
+      }
+      // Update known spells section title
+      const knownTitle=document.getElementById('known-spells-title');
+      if(knownTitle) knownTitle.textContent=isClericDruid?'Prepared Spells':'Known Spells';
+      // Build known/prepared section
+      rebuildPreparedSection(c);
+    }
+
+    // ── Known/Prepared Spells Section ────────────────────
+    function rebuildPreparedSection(c){
+      const el=document.getElementById('prepared-spells-section');
+      if(!el)return;
+      const isClericDruid=CLERIC_DRUID.includes(c.charClass);
+      const sectionLabel=isClericDruid?'Prepared Spells':'Known Spells';
+      const emptyMsg=isClericDruid?'No spells prepared yet. Use the Class Spell List below to prepare spells.':'No spells known yet. Use the Class Spell List below to add known spells.';
+      const levelNames=['Cantrips','1st Level','2nd Level','3rd Level','4th Level','5th Level','6th Level','7th Level','8th Level','9th Level'];
+      // Update section title
+      const titleEl=document.getElementById('known-spells-title');
+      if(titleEl) titleEl.textContent=sectionLabel;
+      let html='';
+      let anyPrepared=false;
+      for(let lvl=0;lvl<=9;lvl++){
+        const prepared=(c.knownSpells||{})[lvl]||[];
+        if(!prepared.length)continue;
+        anyPrepared=true;
+        const bodyId=`prep-body-${lvl}`;
+        const cards=prepared.map(sp=>buildPreparedCardHTML(sp,lvl)).join('');
+        html+=`<div class="spell-level-section">
+          <div class="spell-level-header" onclick="toggleSpellLevel('${bodyId}',this)">
+            <span class="spell-level-title">${levelNames[lvl]}</span>
+            <span class="spell-level-slots">${prepared.length} prepared</span>
+            <span class="spell-level-chevron" id="chev-${bodyId}">v</span>
+          </div>
+          <div class="spell-level-body open" id="${bodyId}">${cards}</div>
+        </div>`;
+      }
+      if(!anyPrepared) html=`<div style="color:#666;font-size:11px;font-style:italic;padding:4px 0;">${emptyMsg}</div>`;
+      el.innerHTML=html;
+    }
+
+    function buildPreparedCardHTML(sp,level){
+      const isConc=sp.concentration||false;
+      const isRitual=sp.ritual||false;
+      const hasAtk=!!sp.attackType;
+      const hasDmg=!!sp.damage;
+      const hasDC=!!sp.dcType;
+      const isActiveConc=char().concentrating?.index===sp.index;
+      const tags=[];
+      if(isConc)tags.push(`<span class="spell-tag concentration">Concentration</span>`);
+      if(isRitual)tags.push(`<span class="spell-tag ritual">Ritual</span>`);
+      if(hasAtk)tags.push(`<span class="spell-tag attack">Attack Roll</span>`);
+      if(hasDC)tags.push(`<span class="spell-tag save">Save: ${sp.dcType}</span>`);
+      return `<div class="spell-card${isActiveConc?' conc-active':''}" id="prep-card-${sp.index}">
+        <div class="spell-card-header">
+          <div>
+            <div class="spell-card-name" onclick="expandPreparedSpell('${sp.index}',${level})">${sp.name}</div>
+            <div class="spell-card-school">${sp.school||''} ${level===0?'cantrip':`level ${level}`}</div>
+          </div>
+        </div>
+        ${tags.length?`<div class="spell-card-tags">${tags.join('')}</div>`:''}
+        ${sp.castingTime?`<div class="spell-card-stats"><div>Casting Time: <span>${sp.castingTime}</span></div><div>Range: <span>${sp.range||''}</span></div><div>Components: <span>${sp.components||''}</span></div><div>Duration: <span>${sp.duration||''}</span></div></div>`:`<div style="font-size:10px;color:#666;font-style:italic;margin-bottom:4px;">Click name to load details</div>`}
+        ${sp.description?`<div class="spell-card-desc" id="prep-desc-${sp.index}">${sp.description.substring(0,200)}${sp.description.length>200?'...':''}</div>`:''}
+        ${sp.higherLevel?`<div class="spell-card-higher" id="prep-higher-${sp.index}">At Higher Levels: ${sp.higherLevel}</div>`:''}
+        <div class="spell-card-footer">
+          <button class="spell-btn" onclick="castSpell('${sp.index}',${level})">Cast</button>
+          ${hasDmg?`<button class="spell-dmg-btn" onclick="rollSpellDamage('${sp.index}',${level})">Damage</button>`:''}
+        </div>
+      </div>`;
+    }
+
+    async function expandPreparedSpell(index,level){
+      const apiSpell=await spellFetch(index);
+      if(!apiSpell)return;
+      const sp=parseSpell(apiSpell);
+      // Update stored data
+      const c=char();
+      if(c.knownSpells&&c.knownSpells[level]){
+        const idx=c.knownSpells[level].findIndex(s=>s.index===index);
+        if(idx!==-1){c.knownSpells[level][idx]=sp;saveData();}
+      }
+      // Update card in prepared section
+      const card=document.getElementById(`prep-card-${index}`);
+      if(card){
+        const newCard=document.createElement('div');
+        newCard.innerHTML=buildPreparedCardHTML(sp,level);
+        card.replaceWith(newCard.firstChild);
+      }
+      const descEl=document.getElementById(`prep-desc-${index}`);
+      if(descEl){descEl.textContent=sp.description||'';descEl.classList.toggle('expanded');}
+      const higherEl=document.getElementById(`prep-higher-${index}`);
+      if(higherEl&&sp.higherLevel){higherEl.textContent=`At Higher Levels: ${sp.higherLevel}`;higherEl.classList.toggle('expanded');}
+    }
+
+    // ── Spell List Section ───────────────────────────────
+    function buildSpellListSection(c,level,levelName,classSpells){
+      const knownAtLevel=(c.knownSpells||{})[level]||[];
+      const isClericDruid=CLERIC_DRUID.includes(c.charClass);
+      const toggleLabel=isClericDruid?'Prepare':'Known';
+      const bodyId=`spell-list-body-${level}`;
+      let spellCardsHTML='';
+      if(classSpells.length>0){
+        const knownSet=new Set(knownAtLevel.map(s=>s.index));
+        spellCardsHTML=classSpells.map(sp=>{
+          const isKnown=knownSet.has(sp.index);
+          const savedData=knownAtLevel.find(s=>s.index===sp.index);
+          return buildListSpellCardHTML(savedData||{index:sp.index,name:sp.name,level},level,isKnown,toggleLabel);
+        }).join('');
+      } else if(knownAtLevel.length>0){
+        // Fallback: show manually added spells
+        spellCardsHTML=knownAtLevel.map(sp=>buildListSpellCardHTML(sp,level,true,toggleLabel)).join('');
+      }
+      return `<div class="spell-level-section">
+        <div class="spell-level-header" onclick="toggleSpellLevel('${bodyId}',this)">
+          <span class="spell-level-title">${levelName}</span>
+          <span class="spell-level-chevron" id="chev-${bodyId}">&gt;</span>
+        </div>
+        <div class="spell-level-body" id="${bodyId}">
+          <div id="spell-list-cards-${level}">${spellCardsHTML||'<div style="color:#666;font-size:11px;font-style:italic;padding:4px 0;">No spells available at this level.</div>'}</div>
+        </div>
+      </div>`;
+    }
+
+    function buildListSpellCardHTML(sp,level,isKnown,toggleLabel){
+      toggleLabel=toggleLabel||'Known';
+      const bodyId=`list-detail-${sp.index}`;
+      return `<div class="spell-card" style="padding:6px 8px;margin-bottom:4px;" id="list-card-${sp.index}">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <label style="display:flex;align-items:center;gap:5px;font-size:11px;cursor:pointer;flex-shrink:0;">
+            <input type="checkbox" ${isKnown?'checked':''} onchange="togglePrepared('${sp.index}',${level},this.checked)" style="accent-color:#c9a84c;width:13px;height:13px;"> ${toggleLabel}
+          </label>
+          <span style="font-size:12px;font-weight:bold;flex:1;cursor:pointer;color:#e0e0e0;" onclick="toggleListDetail('${bodyId}')">${sp.name}</span>
+          <span style="font-size:10px;color:#666;">${sp.school||''}</span>
+        </div>
+        <div id="${bodyId}" style="display:none;margin-top:6px;padding-top:6px;border-top:1px solid var(--border);">
+          ${sp.castingTime?`<div style="font-size:11px;color:#888;margin-bottom:4px;">CT: ${sp.castingTime} &nbsp;|&nbsp; Range: ${sp.range||''} &nbsp;|&nbsp; Duration: ${sp.duration||''}</div>`:'<div style="font-size:10px;color:#666;font-style:italic;margin-bottom:4px;">Click name to load full details</div>'}
+          ${sp.description?`<div style="font-size:11px;color:#aaa;line-height:1.5;max-height:80px;overflow:hidden;">${sp.description.substring(0,200)}${sp.description.length>200?'...':''}</div>`:''}
+        </div>
+      </div>`;
+    }
+
+    function toggleListDetail(bodyId){
+      const el=document.getElementById(bodyId);
+      if(!el)return;
+      if(el.style.display==='none'){
+        el.style.display='block';
+        // Extract index from bodyId: list-detail-{index}
+        const index=bodyId.replace('list-detail-','');
+        loadListSpellDetail(index,el);
+      } else {
+        el.style.display='none';
+      }
+    }
+
+    async function loadListSpellDetail(index,container){
+      const apiSpell=await spellFetch(index);
+      if(!apiSpell)return;
+      const sp=parseSpell(apiSpell);
+      container.innerHTML=`
+        <div style="font-size:11px;color:#888;margin-bottom:4px;">CT: ${sp.castingTime} &nbsp;|&nbsp; Range: ${sp.range||''} &nbsp;|&nbsp; Components: ${sp.components||''} &nbsp;|&nbsp; Duration: ${sp.duration||''}</div>
+        <div style="font-size:11px;color:#aaa;line-height:1.5;">${sp.description||''}</div>
+        ${sp.higherLevel?`<div style="font-size:11px;color:#888;font-style:italic;margin-top:4px;">At Higher Levels: ${sp.higherLevel}</div>`:''}`;
+    }
+
+    function toggleSpellLevel(bodyId,headerEl){
+      const body=document.getElementById(bodyId);
+      const chev=document.getElementById('chev-'+bodyId);
+      if(!body)return;
+      const isOpen=body.classList.contains('open');
+      body.classList.toggle('open',!isOpen);
+      if(chev)chev.textContent=isOpen?'>':'v';
+    }
+
+    function onSpellSearch(value,level,dropdownId){
+      clearTimeout(spellSearchTimers[level]);
+      const dd=document.getElementById(dropdownId);if(!dd)return;
+      if(!value||value.length<2){dd.innerHTML='';return;}
+      const inputEl=document.getElementById(`spell-search-${level}`);
+      spellSearchTimers[level]=setTimeout(async()=>{
+        const results=await spellSearch(value,level);
+        const d=document.getElementById(dropdownId);if(!d)return;
+        if(!results.length){d.innerHTML=`<div class="spell-dropdown-empty">No results</div>`;}
+        else{
+          const known=new Set(((char().knownSpells||{})[level]||[]).map(s=>s.index));
+          const filtered=results.filter(r=>!known.has(r.index));
+          const safeName=(name)=>name.replace(/'/g,"&#39;");
+          d.innerHTML=filtered.map(r=>'<div class="spell-dropdown-item" onclick="addSpell(\''+r.index+'\',\''+safeName(r.name)+'\','+level+')">'+r.name+'</div>').join('')||'<div class="spell-dropdown-empty">All results already added</div>';
+        }
+        positionDropdown(dropdownId, inputEl);
+      },350);
+    }
+
+    async function addSpell(index,name,level){
+      const dd=document.getElementById(`spell-dropdown-${level}`);if(dd)dd.innerHTML='';
+      const inp=document.getElementById(`spell-search-${level}`);if(inp)inp.value='';
+      const c=char();
+      if(!c.knownSpells)c.knownSpells={};
+      if(!c.knownSpells[level])c.knownSpells[level]=[];
+      const apiSpell=await spellFetch(index);
+      const spellData=apiSpell?parseSpell(apiSpell):{index,name,level};
+      c.knownSpells[level].push(spellData);
+      saveData();
+      // Refresh spell list section
+      const cardsDiv=document.getElementById(`spell-list-cards-${level}`);
+      if(cardsDiv) cardsDiv.innerHTML=[...c.knownSpells[level]].map(sp=>buildListSpellCardHTML(sp,level,true)).join('');
+      // Add to prepared section
+      rebuildPreparedSection(c);
+    }
+
+    function togglePrepared(index,level,checked){
+      const c=char();
+      if(!c.knownSpells)c.knownSpells={};
+      if(!c.knownSpells[level])c.knownSpells[level]=[];
+      const isClericDruid=CLERIC_DRUID.includes(c.charClass);
+      if(checked){
+        if(!c.knownSpells[level].find(s=>s.index===index)){
+          // Fetch spell data async then add
+          spellFetch(index).then(apiSpell=>{
+            const spellData=apiSpell?parseSpell(apiSpell):{index,name:index,level};
+            c.knownSpells[level].push(spellData);
+            saveData();
+            rebuildPreparedSection(c);
+          });
+          return;
+        }
+      } else {
+        if(isClericDruid){
+          // For Cleric/Druid just remove from knownSpells (unprepare)
+          c.knownSpells[level]=c.knownSpells[level].filter(s=>s.index!==index);
+        } else {
+          c.knownSpells[level]=c.knownSpells[level].filter(s=>s.index!==index);
+        }
+        saveData();
+        rebuildPreparedSection(c);
+      }
+      saveData();
+      rebuildPreparedSection(c);
+    }
+
+    async function castSpell(index,level){
+      const c=char();
+      const apiSpell=await spellFetch(index);
+      const sp=apiSpell?parseSpell(apiSpell):{name:index,concentration:false};
+      // Set concentration
+      if(sp.concentration){
+        c.concentrating={index,name:sp.name};saveData();
+        const tracker=document.querySelector('.conc-tracker');
+        if(tracker){tracker.className='conc-tracker';tracker.innerHTML=`<span class="conc-label">Concentration</span><span class="conc-spell">${sp.name}</span><button class="danger small" onclick="endConcentration()">End</button>`;}
+      }
+      // Build chat message
+      const lines=[`${c.name} casts ${sp.name}!`];
+      if(sp.castingTime)lines.push(`CT: ${sp.castingTime}`);
+      if(sp.range)lines.push(`Range: ${sp.range}`);
+      if(sp.duration)lines.push(`Duration: ${sp.duration}`);
+      if(sp.concentration)lines.push(`[Concentration]`);
+      if(sp.dcType)lines.push(`Save DC: ${spellSaveDC(c)} ${sp.dcType}`);
+      if(sp.description)lines.push(sp.description.substring(0,300)+(sp.description.length>300?'...':''));
+      toChat(lines.join(' | '));
+      // If spell has attack roll, roll it immediately
+      if(sp.attackType){
+        const bonus=spellAttackBonus(c);
+        if(bonus!==null){
+          const result=rollD20WithMode();
+          const {msg,cls}=handleD20Result(result,bonus,`${c.name} - ${sp.name} Spell Attack`);
+          showRollResult(msg,cls);
+        }
+      }
+    }
+
+    function endConcentration(){
+      char().concentrating=null;saveData();
+      const tracker=document.querySelector('.conc-tracker');
+      if(tracker){tracker.className='conc-tracker empty';tracker.innerHTML=`<span class="conc-label">Concentration</span><span class="conc-none">Not concentrating</span>`;}
+    }
+
+    async function rollSpellDamage(index,level){
+      const c=char();
+      const apiSpell=await spellFetch(index);
+      if(!apiSpell)return;
+      const sp=parseSpell(apiSpell);
+      let damageDice='';
+      if(sp.damageDice){
+        const keys=Object.keys(sp.damageDice).map(Number).sort((a,b)=>a-b);
+        const applicableKey=keys.filter(k=>k<=level).pop();
+        damageDice=applicableKey?sp.damageDice[applicableKey]:(keys[0]?sp.damageDice[keys[0]]:'');
+      }
+      if(!damageDice&&sp.damage)damageDice=sp.damage;
+      if(!damageDice){toChat(`${sp.name}: No damage dice found.`);return;}
+      try{
+        const dr=parseDiceRoll(damageDice);
+        const dmgType=sp.damage||'';
+        const msg=`${sp.name} Damage: ${dr.total} (${damageDice}) ${dmgType}`;
+        const el=document.getElementById('last-roll');
+        if(el){el.textContent=msg;el.className='last-roll-display normal';}
+        toChat(msg);
+      } catch(e){toChat(`${sp.name}: Damage roll - ${damageDice}`);}
+    }
+
+    function toggleSpellSlot(level,pipIndex){
+      const c=char();if(!c.spellSlots)return;
+      const sl=c.spellSlots[level];if(!sl)return;
+      if(pipIndex<sl.current)sl.current=pipIndex;
+      else sl.current=pipIndex+1;
+      saveData();
+      const container=document.querySelector(`.slot-row:nth-child(${level+1}) .slot-pips`);
+      if(container){const pips=container.querySelectorAll('.slot-pip');pips.forEach((p,i)=>p.classList.toggle('used',i>=sl.current));}
+    }
+
+    function updateSlotMax(level,value){
+      const c=char();if(!c.spellSlots)return;
+      const newMax=Math.max(0,parseInt(value)||0);
+      c.spellSlots[level]=c.spellSlots[level]||{max:0,current:0};
+      c.spellSlots[level].max=newMax;
+      c.spellSlots[level].current=Math.min(c.spellSlots[level].current,newMax);
+      saveData();renderTab();
+    }
+    function adjustSlotMax(level,delta){
+      const c=char();if(!c.spellSlots)return;
+      const sl=c.spellSlots[level]||{max:0,current:0};
+      const newMax=Math.max(0,Math.min(9,(sl.max||0)+delta));
+      sl.max=newMax;sl.current=Math.min(sl.current,newMax);
+      c.spellSlots[level]=sl;saveData();renderTab();
+    }
+
+    function togglePactSlot(pipIndex){
+      const c=char();if(!c.pactSlots)return;
+      if(pipIndex<c.pactSlots.current)c.pactSlots.current=pipIndex;
+      else c.pactSlots.current=pipIndex+1;
+      saveData();
+      const pips=document.querySelectorAll('.pact-pip');
+      pips.forEach((p,i)=>p.classList.toggle('used',i>=c.pactSlots.current));
+    }
+
+    function updatePactSlots(field,value){
+      const c=char();if(!c.pactSlots)c.pactSlots={max:1,current:1,slotLevel:1};
+      c.pactSlots[field]=value;
+      if(field==='max')c.pactSlots.current=Math.min(c.pactSlots.current,value);
+      saveData();
+    }
+
+    function onToggleWarlockSlots(checked){
+      const c=char();
+      c.hasWarlockSlots=checked;
+      if(checked){
+        const wl=SLOT_TABLE_WARLOCK[Math.min(c.warlockLevel||1,20)]||[1,1];
+        c.pactSlots={max:wl[0],current:wl[0],slotLevel:wl[1],_warlockLevel:c.warlockLevel||1};
+      } else {
+        c.pactSlots=null;
+      }
+      saveData();renderTab();
+    }
+
+    function onWarlockLevelChange(newLevel){
+      if(!newLevel||newLevel<1||newLevel>20)return;
+      const c=char();
+      c.warlockLevel=newLevel;
+      const wl=SLOT_TABLE_WARLOCK[Math.min(newLevel,20)]||[1,1];
+      const prevCurrent=c.pactSlots?.current??wl[0];
+      c.pactSlots={max:wl[0],current:Math.min(prevCurrent,wl[0]),slotLevel:wl[1],_warlockLevel:newLevel};
+      saveData();renderTab();
+    }
+
+    function addExtraSlot(){const c=char();if(!c.extraSlots)c.extraSlots=[];c.extraSlots.push({name:'',max:1,current:1});saveData();renderTab();}
+    function updateExtraSlot(i,field,value){const c=char();c.extraSlots[i][field]=field==='name'?value:parseInt(value)||0;saveData();}
+    function removeExtraSlot(i){char().extraSlots.splice(i,1);saveData();renderTab();}
+
+    // ══════════════════════════════════════════════════════
+    // SHARED HELPERS
+    // ══════════════════════════════════════════════════════
+    function adjustStat(a,d){const c=char();c.abilities[a]=Math.min(30,Math.max(1,(c.abilities[a]||10)+d));recalcAndSaveAC(c);renderTab();}
+    function setStat(a,v){char().abilities[a]=Math.min(30,Math.max(1,parseInt(v)||10));recalcAndSaveAC(char());}
+    function adjustHP(d){const c=char();c.hp.current=Math.max(0,Math.min(c.hp.max,(c.hp.current||0)+d));saveData();renderTab();}
+    function adjustTempHP(d){const c=char();c.hp.temp=Math.max(0,(c.hp.temp||0)+d);saveData();renderTab();}
+    function adjustMaxHP(d){const c=char();c.hp.max=Math.max(1,(c.hp.max||0)+d);c.hp.current=Math.min(c.hp.current,c.hp.max);saveData();renderTab();}
+    function toggleInspiration(){char().inspiration=!char().inspiration;saveData();renderTab();}
+    function toggleSave(a,checked){if(!char().saves[a])char().saves[a]={};char().saves[a].proficient=checked;saveData();renderTab();}
+    function updateSaveAddMod(a,v){if(!char().saveAddMods)char().saveAddMods={};char().saveAddMods[a]=parseInt(v)||0;saveData();const el=document.getElementById('save-total-'+a);if(el)el.textContent=signedNumber(saveBonus(char(),a));}
+    function toggleSkill(sn,type,checked){if(!char().skillProfs)char().skillProfs={};if(!char().skillProfs[sn])char().skillProfs[sn]={};char().skillProfs[sn][type]=checked;saveData();renderTab();}
+    function updateSkillAddMod(sn,v){if(!char().skillAddMods)char().skillAddMods={};char().skillAddMods[sn]=parseInt(v)||0;saveData();const el=document.getElementById('skill-total-'+sn.replace(/\s+/g,'-'));if(el)el.textContent=signedNumber(skillBonus(char(),sn));}
+    function postToolProfsToChat(){const t=char().toolProfs;if(t&&t.trim())toChat(`${char().name} - Tool Proficiencies: ${t}`);}
+    function postWeaponProfsToChat(){const t=char().weaponProfs;if(t&&t.trim())toChat(`${char().name} - Weapon Proficiencies: ${t}`);}
+    function postArmorProfsToChat(){const t=char().armorProfs;if(t&&t.trim())toChat(`${char().name} - Armor Proficiencies: ${t}`);}
+    function postLanguageProfsToChat(){const t=char().languageProfs;if(t&&t.trim())toChat(`${char().name} - Languages: ${t}`);}
+    function addFeat(){char().feats.push({name:'',source:'',prereq:'',description:''});saveData();renderTab();}
+    function updateFeat(i,f,v){char().feats[i][f]=v;saveData();}
+
+    // ── Feat search ───────────────────────────────────────
+    let featSearchTimer = null;
+    function onFeatSearch(value) {
+      clearTimeout(featSearchTimer);
+      const dd = document.getElementById('feat-dropdown');
+      if (!dd) return;
+      if (!value || value.length < 2) { dd.innerHTML = ''; return; }
+      const inp = document.getElementById('feat-search-input');
+      // Search local embedded data — instant, no API call needed
+      const results = searchFeats(value);
+      if (!results.length) {
+        dd.innerHTML = '<div class="inv-dropdown-empty">No feats found. Use + Add Manually.</div>';
+      } else {
+        dd.innerHTML = results.map(f =>
+          `<div class="inv-dropdown-item" onclick="selectFeat('${f.index}')">
+            <span>${f.name}</span>
+            <span style="float:right;font-size:9px;color:#888;margin-left:8px;">${f.type} · ${f.source}</span>
+          </div>`
+        ).join('');
+      }
+      positionDropdown('feat-dropdown', inp);
+    }
+
+    function selectFeat(index) {
+      const dd = document.getElementById('feat-dropdown'); if (dd) dd.innerHTML = '';
+      const inp = document.getElementById('feat-search-input'); if (inp) inp.value = '';
+      const feat = FEATS_2024.find(f => f.index === index);
+      if (!feat) { char().feats.push({ name: index, source: '', prereq: '', description: '' }); saveData(); renderTab(); return; }
+      char().feats.push({
+        name: feat.name,
+        source: feat.source,
+        prereq: feat.prereq || '',
+        description: feat.description + (feat.repeatable ? '\n\nRepeatable: ' + feat.repeatable : ''),
+      });
+      saveData(); renderTab();
+    }
+    function showRemoveFeatConfirm(i){const el=document.getElementById('feat-del-'+i);if(!el)return;if(el.innerHTML){el.innerHTML='';return;}el.innerHTML=`<div class="delete-confirm"><span>Remove this feat?</span><button class="danger-confirm" onclick="doRemoveFeat(${i})">Yes</button><button class="cancel-btn" onclick="document.getElementById('feat-del-${i}').innerHTML=''">Cancel</button></div>`;}
+    function doRemoveFeat(i){char().feats.splice(i,1);saveData();renderTab();}
+    function postFeatToChat(i){const f=char().feats[i];if(!f.name&&!f.description)return;toChat(`[${f.name||'Feat'}] ${f.description||''}`);}
+    function addResource(){char().resources.push({name:'',current:0,max:0,shortRest:false});saveData();renderTab();}
+    function updateResource(i,f,v){char().resources[i][f]=f==='name'?v:f==='shortRest'?v:parseInt(v)||0;saveData();}
+    function showRemoveResourceConfirm(i){const r=char().resources[i],ex=document.getElementById('res-del-'+i);if(ex){ex.remove();return;}const div=document.createElement('div');div.id='res-del-'+i;div.className='delete-confirm';div.innerHTML=`<span>Remove "${r.name||'this resource'}"?</span><button class="danger-confirm" onclick="doRemoveResource(${i})">Yes</button><button class="cancel-btn" onclick="document.getElementById('res-del-${i}').remove()">Cancel</button>`;event.target.closest('.resource-card').after(div);}
+    function doRemoveResource(i){char().resources.splice(i,1);saveData();renderTab();}
+    function updateWeapon(i,f,v){if(f==='proficient')v=(v==='true'||v===true);char().weapons[i][f]=v;saveData();renderTab();}
+    function rollAttack(i){const c=char(),w=c.weapons[i],bonus=abilMod(c.abilities[w.attackAbility])+(w.proficient?profBonus(c.level):0)+(w.magicBonus||0),result=rollD20WithMode();const {msg,cls}=handleD20Result(result,bonus,`${c.name} attacks with ${w.name}`);showRollResult(msg,cls);}
+    function rollDamage(i){
+      const c=char(),w=c.weapons[i],dr=parseDiceRoll(w.damageRoll),b=abilMod(c.abilities[w.damageAbility])+(w.magicBonus||0);
+      let msg=`${w.name} Damage: ${dr.total}(${w.damageRoll})${signedNumber(b)} = ${dr.total+b} ${w.damageType}`;
+      if(w.secDamageRoll){const secDr=parseDiceRoll(w.secDamageRoll);msg+=` + ${secDr.total}(${w.secDamageRoll}) ${w.secDamageType||'fire'}`;}
+      const mods=getActiveDmgMods(c);if(mods.length){const modParts=mods.map(m=>{const r=rollDmgMod(m);return `${r.detail} ${m.damageType}`;});msg+=` + ${modParts.join(' + ')}`;}
+      const el=document.getElementById('last-roll');if(el){el.textContent=msg;el.className='last-roll-display normal';}toChat(msg);
+    }
+    function getActiveDmgMods(c){return (c.dmgMods||[]).filter(m=>m.enabled&&m.formula);}
+    function rollDmgMod(mod){const formula=mod.formula.trim();if(/^\d+$/.test(formula))return {total:parseInt(formula),detail:`${formula} flat`};if(/^\d+d\d+(\+\d+)?$/.test(formula)){const parts=formula.split('+');const dr=parseDiceRoll(parts[0]);const flat=parts[1]?parseInt(parts[1]):0;return {total:dr.total+flat,detail:dr.total+'('+parts[0]+')' +(flat?'+'+flat:'')};}return {total:0,detail:'?'};}
+    function addDmgMod(){if(!char().dmgMods)char().dmgMods=[];char().dmgMods.push({name:'',formula:'',damageType:'necrotic',enabled:false});saveData();renderTab();}
+    function updateDmgMod(i,field,value){if(!char().dmgMods)return;char().dmgMods[i][field]=value;saveData();if(field==='enabled')renderTab();}
+    function removeDmgMod(i){char().dmgMods.splice(i,1);saveData();renderTab();}
+    function showManualWeaponForm(){
+      const dtOpts=DAMAGE_TYPES.map(t=>`<option>${t}</option>`).join('');
+      // Store manual weapon form values
+    window._mwForm = {atk:'str',prof:'true',dice:'1d8',dmg:'str',type:'slashing'};
+    document.getElementById('weapon-form').innerHTML=`<div class="section-title" style="margin-top:12px;">Add Weapon Manually</div>
+      <div class="form-row"><div class="form-field"><label>Name</label><input id="w-name" placeholder="Longsword"></div></div>
+      <div class="form-row">
+        <div class="form-field"><label>Attack Ability</label>${buildCustomSelect('mw-atk',[{value:'str',label:'STR'},{value:'dex',label:'DEX'},{value:'wis',label:'WIS'},{value:'cha',label:'CHA'}],'str',function(v){window._mwForm.atk=v})}</div>
+        <div class="form-field"><label>Proficient?</label>${buildCustomSelect('mw-prof',[{value:'true',label:'Yes'},{value:'false',label:'No'}],'true',function(v){window._mwForm.prof=v})}</div>
+      </div>
+      <div class="form-row">
+        <div class="form-field"><label>Damage Dice</label>${buildCustomSelect('mw-dice',['1d4','1d6','1d8','1d10','1d12','2d6'],'1d8',function(v){window._mwForm.dice=v})}</div>
+        <div class="form-field"><label>Damage Ability</label>${buildCustomSelect('mw-dmg',[{value:'str',label:'STR'},{value:'dex',label:'DEX'},{value:'wis',label:'WIS'},{value:'cha',label:'CHA'}],'str',function(v){window._mwForm.dmg=v})}</div>
+      </div>
+      <div class="form-row"><div class="form-field"><label>Damage Type</label>${buildCustomSelect('mw-type',['slashing','piercing','bludgeoning','fire','cold','lightning','poison','necrotic','radiant','psychic','thunder','acid','force'],'slashing',function(v){window._mwForm.type=v})}</div></div>
+      <div class="button-row"><button class="primary small" onclick="submitManualWeapon()">Add Weapon</button><button class="secondary small" onclick="document.getElementById('weapon-form').innerHTML=''">Cancel</button></div>`;
+    }
+    function submitManualWeapon(){const name=document.getElementById('w-name').value.trim();if(!name){alert('Please enter a weapon name.');return;}const f=window._mwForm||{};char().weapons.push({name,attackAbility:f.atk||'str',proficient:(f.prof||'true')==='true',damageRoll:f.dice||'1d8',damageAbility:f.dmg||'str',damageType:f.type||'slashing',magicBonus:0,secDamageRoll:'',secDamageType:'fire'});saveData();renderTab();}
+
+    // ══════════════════════════════════════════════════════
+    // CHARACTER CREATION FORM
+    // ══════════════════════════════════════════════════════
+    function showForm(){
+      document.getElementById('tabs').style.display='none';renderSelector();
+      document.getElementById('content').innerHTML=`<div class="form-wrap"><div class="form-title">${!characters.length?'Create Character':'New Character'}</div><div class="form-subtitle">Everything can be edited after creation</div><div class="form-section">Basic Info</div><div class="form-row"><div class="form-field"><label>Character Name *</label><input id="f-name" placeholder="Thorin Oakenshield"></div></div><div class="form-row"><div class="form-field"><label>Class</label><div id="f-class-wrap">${buildCustomSelect('f-class-sel',['Barbarian','Bard','Cleric','Druid','Fighter','Monk','Paladin','Ranger','Rogue','Sorcerer','Warlock','Wizard'],'Fighter',function(v){window._createClass=v})}</div></div><div class="form-field"><label>Level</label><input id="f-level" type="number" min="1" max="20" value="1"></div></div><div class="form-row"><div class="form-field"><label>Race</label><input id="f-race" placeholder="Human"></div><div class="form-field"><label>Creature Type</label><input id="f-type" value="Humanoid"></div></div><div class="form-row"><div class="form-field"><label>Max HP</label><input id="f-hp" type="number" min="1" value="10"></div><div class="form-field"><label>Speed (ft)</label><input id="f-speed" type="number" min="0" value="30"></div></div><div class="form-section">Ability Scores</div><div class="ability-grid"><div class="ability-field"><label>STR</label><input id="f-str" type="number" min="1" max="30" value="10"></div><div class="ability-field"><label>DEX</label><input id="f-dex" type="number" min="1" max="30" value="10"></div><div class="ability-field"><label>CON</label><input id="f-con" type="number" min="1" max="30" value="10"></div><div class="ability-field"><label>INT</label><input id="f-int" type="number" min="1" max="30" value="10"></div><div class="ability-field"><label>WIS</label><input id="f-wis" type="number" min="1" max="30" value="10"></div><div class="ability-field"><label>CHA</label><input id="f-cha" type="number" min="1" max="30" value="10"></div></div><div class="button-row"><button class="primary" onclick="submitForm()">Create Character</button>${characters.length?`<button class="secondary" onclick="showSheet()">Cancel</button>`:''}</div></div>`;
+    }
+    function submitForm(){
+      const name=document.getElementById('f-name').value.trim();if(!name){alert('Please enter a character name.');return;}
+      const charClass=window._createClass||document.getElementById('f-class')?.value||'Fighter';
+      const abilities={str:parseInt(document.getElementById('f-str').value)||10,dex:parseInt(document.getElementById('f-dex').value)||10,con:parseInt(document.getElementById('f-con').value)||10,int:parseInt(document.getElementById('f-int').value)||10,wis:parseInt(document.getElementById('f-wis').value)||10,cha:parseInt(document.getElementById('f-cha').value)||10};
+      const acFormula=CLASS_UNARMORED[charClass]||'standard';
+      const dexMod=Math.floor((abilities.dex-10)/2),conMod=Math.floor((abilities.con-10)/2),wisMod=Math.floor((abilities.wis-10)/2);
+      let startingAC=10+dexMod;if(acFormula==='barbarian')startingAC+=conMod;if(acFormula==='monk')startingAC+=wisMod;
+      characters.push(newCharTemplate({name,charClass,subclass:'',level:parseInt(document.getElementById('f-level').value)||1,race:document.getElementById('f-race').value,subrace:'',creatureType:document.getElementById('f-type').value||'Humanoid',hpMax:parseInt(document.getElementById('f-hp').value)||10,ac:startingAC,speed:parseInt(document.getElementById('f-speed').value)||30,abilities}));
+      activeIndex=characters.length-1;activeTab='info';saveData();showSheet();
+    }
+  </script>
+</body>
+</html>
