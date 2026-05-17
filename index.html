@@ -143,8 +143,11 @@
     .save-table input[type="checkbox"] { width: 13px; height: 13px; cursor: pointer; accent-color: #c9a84c; display: block; margin: 0 auto; }
     .save-name { font-size: 13px; cursor: pointer; color: var(--text); font-family: var(--font-body); }
     .save-name:hover { color: var(--gold); text-decoration: underline; }
-    .save-addmod input { width: 48px; background: var(--bg-surface); border: 1px solid var(--border); color: var(--text); border-radius: 3px; font-size: 11px; text-align: center; padding: 2px 3px; font-family: var(--font-body); }
+    .save-addmod { white-space: nowrap; }
+    .save-addmod input { width: 32px; background: var(--bg-surface); border: 1px solid var(--border); color: var(--text); border-radius: 3px; font-size: 11px; text-align: center; padding: 2px 0; font-family: var(--font-body); }
     .save-addmod input:focus { outline: none; border-color: var(--gold); }
+    .save-addmod button { background: var(--bg-raised); color: var(--text-muted); border: 1px solid var(--border); width: 16px; height: 20px; border-radius: 3px; cursor: pointer; font-size: 11px; padding: 0; line-height: 20px; vertical-align: middle; }
+    .save-addmod button:hover { background: var(--gold); color: var(--bg-deep); }
     .save-total { font-size: 13px; font-weight: bold; color: var(--gold); text-align: right; font-family: var(--font-title); }
     .skill-table { width: 100%; border-collapse: collapse; margin-bottom: 4px; }
     .skill-table th { font-size: 9px; color: var(--gold-dim); text-transform: uppercase; padding: 4px 6px; text-align: left; font-weight: normal; border-bottom: 1px solid var(--border-gold); font-family: var(--font-title); letter-spacing: 1px; }
@@ -155,7 +158,10 @@
     .skill-name { font-size: 13px; cursor: pointer; color: var(--text); }
     .skill-name:hover { color: var(--gold); text-decoration: underline; }
     .skill-ability { font-size: 10px; color: var(--text-muted); text-align: center; font-family: var(--font-title); }
-    .skill-addmod input { width: 48px; background: var(--bg-surface); border: 1px solid var(--border); color: var(--text); border-radius: 3px; font-size: 11px; text-align: center; padding: 2px 0; font-family: var(--font-body); display: block; margin: 0 auto; }
+    .skill-addmod { white-space: nowrap; }
+    .skill-addmod input { width: 32px; background: var(--bg-surface); border: 1px solid var(--border); color: var(--text); border-radius: 3px; font-size: 11px; text-align: center; padding: 2px 0; font-family: var(--font-body); }
+    .skill-addmod button { background: var(--bg-raised); color: var(--text-muted); border: 1px solid var(--border); width: 16px; height: 20px; border-radius: 3px; cursor: pointer; font-size: 11px; padding: 0; line-height: 20px; vertical-align: middle; }
+    .skill-addmod button:hover { background: var(--gold); color: var(--bg-deep); }
 
     .skill-addmod input:focus { outline: none; border-color: var(--gold); }
     .skill-total { font-size: 13px; font-weight: bold; color: var(--gold); text-align: right; font-family: var(--font-title); }
@@ -371,7 +377,7 @@
     .custom-select-options {
       position: fixed; z-index: 9999; background: var(--bg-raised); border: 1px solid var(--border-gold);
       border-radius: 4px; max-height: 220px; overflow-y: auto; min-width: 140px;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.7);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.7); color: var(--text);
     }
     .custom-select-option {
       padding: 7px 12px; font-size: 12px; cursor: pointer; color: var(--text);
@@ -959,6 +965,7 @@
     function updateArmorMagicBonus(isShield,value){const c=char(),slot=isShield?'equippedShield':'equippedArmor';if(!c[slot])return;c[slot].magicBonus=parseInt(value)||0;recalcAndSaveAC(c);const av=document.getElementById('ac-total-val'),ab=document.getElementById('ac-breakdown');const acResult=calcAC(c);if(av)av.textContent=acResult.total;if(ab)ab.textContent=acResult.breakdown;}
     function setACFormula(value){const c=char();c.acFormula=value;if(value!=='manual')recalcAndSaveAC(c);else saveData();renderTab();}
     function setManualAC(value){const c=char();c.acManual=parseInt(value)||10;c.ac=c.acManual;saveData();}
+    function adjustManualAC(d){const c=char();c.acManual=Math.max(1,(c.acManual||10)+d);c.ac=c.acManual;saveData();const el=document.getElementById('ac-total-val');if(el)el.textContent=c.acManual;const inp=document.querySelector('input[onchange="setManualAC(this.value)"]');if(inp)inp.value=c.acManual;}
     function showRemoveInvConfirm(i){
       const id='inv-del-'+i,ex=document.getElementById(id);if(ex){ex.remove();return;}
       const row=document.getElementById('inv-row-'+i);if(!row)return;
@@ -1011,19 +1018,48 @@ ${buildCustomSelect('multiclass',['None','Barbarian','Bard','Cleric','Druid','Fi
     function updateBio(f,v){if(!char().bio)char().bio={};char().bio[f]=v;saveData();}
 
     // ── Class / Level change with slot recalc ─────────────
+    // Cache class saving throws to avoid repeated API calls
+    const CLASS_SAVES_CACHE = {};
+
+    async function fetchClassSaves(charClass) {
+      const key = charClass.toLowerCase();
+      if (CLASS_SAVES_CACHE[key]) return CLASS_SAVES_CACHE[key];
+      try {
+        const r = await fetch(`${API_BASE}/classes/${key}`);
+        const d = await r.json();
+        const saves = (d.saving_throws || []).map(s => s.index.toLowerCase());
+        CLASS_SAVES_CACHE[key] = saves;
+        return saves;
+      } catch(e) { return []; }
+    }
+
+    async function applyClassSaves(c, charClass) {
+      const saves = await fetchClassSaves(charClass);
+      // Reset all saves then apply class ones
+      ABILITIES.forEach(a => { if (!c.saves) c.saves = {}; c.saves[a] = {proficient: saves.includes(a)}; });
+      saveData();
+      // Update checkboxes if combat tab is visible without full re-render
+      ABILITIES.forEach(a => {
+        const cb = document.querySelector(`input[onchange="toggleSave('${a}',this.checked)"]`);
+        if (cb) cb.checked = saves.includes(a);
+        const el = document.getElementById('save-total-' + a);
+        if (el) el.textContent = signedNumber(saveBonus(c, a));
+      });
+    }
+
     function onClassChange(newClass) {
       const c = char();
       c.charClass = newClass;
-      // Update spell ability default if not manually overridden
       if (!c.spellAbilityManual) {
         c.spellAbility = CLASS_SPELL_ABILITY_MAP[newClass] || 'none';
       }
-      // Update unarmored formula
       c.acFormula = CLASS_UNARMORED[newClass] || 'standard';
       recalcAndSaveAC(c);
       recalcSpellSlots(c);
-      saveData();
-      renderTab();
+      // Clear spell cache so class spell list reloads
+      Object.keys(CLASS_SPELL_LIST_CACHE).forEach(k => delete CLASS_SPELL_LIST_CACHE[k]);
+      // Auto-set saving throw proficiencies for new class
+      applyClassSaves(c, newClass).then(() => renderTab());
     }
 
     function onLevelChange(newLevel) {
@@ -1241,7 +1277,9 @@ ${buildCustomSelect('multiclass',['None','Barbarian','Bard','Cleric','Druid','Fi
           <td style="text-align:center"><input type="checkbox" ${p.expertise?'checked':''} onchange="toggleSkill('${s.name}','expertise',this.checked)"></td>
           <td class="skill-name" onclick="rollSkill('${s.name}')">${s.name}</td>
           <td class="skill-ability">${ABILITY_NAMES[s.ability]}</td>
-          <td class="skill-addmod"><input type="number" id="skill-add-${sid}" value="${am}" placeholder="0" oninput="updateSkillAddMod('${s.name}',this.value)" onchange="updateSkillAddMod('${s.name}',this.value)"></td>
+          <td class="skill-addmod">
+            <button onclick="adjustSkillMod('${s.name}',-1)">-</button><input type="number" id="skill-add-${sid}" value="${am}" placeholder="0" oninput="updateSkillAddMod('${s.name}',this.value)" onchange="updateSkillAddMod('${s.name}',this.value)"><button onclick="adjustSkillMod('${s.name}',1)">+</button>
+          </td>
           <td class="skill-total" id="skill-total-${sid}">${signedNumber(val)}</td>
         </tr>`;
       }).join('');
@@ -1300,7 +1338,7 @@ ${buildCustomSelect('multiclass',['None','Barbarian','Bard','Cleric','Druid','Fi
         </div>
         <div id="inv-spinner" class="inv-spinner"></div>
         <table class="inv-table">
-          <thead><tr><th style="width:44px;">Qty</th><th>Item</th><th style="width:60px;text-align:center;">Type</th><th style="width:50px;text-align:right;">lbs</th><th style="width:100px;"></th></tr></thead>
+          <thead><tr><th style="width:44px;">Qty</th><th>Item</th><th style="width:60px;text-align:center;">Type</th><th style="width:50px;text-align:right;padding-right:20px;">lbs</th><th style="width:100px;"></th></tr></thead>
           <tbody>${invRows}</tbody>
         </table>
         <button class="secondary small" style="margin-top:4px" onclick="addManualInventoryItem()">+ Add Manually</button>
@@ -1320,13 +1358,13 @@ ${buildCustomSelect('multiclass',['None','Barbarian','Bard','Cleric','Druid','Fi
       const prof=profBonus(c.level),init=abilMod(c.abilities.dex);
       const hitDie=getClassHitDie(c),hdRem=c.level-(c.hdUsed||0),hdxRem=(c.hdExtraCount||0)-(c.hdExtraUsed||0);
       const acResult=calcAC(c),isManual=c.acFormula==='manual',hasArmor=!!c.equippedArmor,hasShield=!!c.equippedShield;
-      const savesHTML=ABILITIES.map(a=>{const p=c.saves[a]||{},val=saveBonus(c,a),am=(c.saveAddMods||{})[a]||'';return `<tr><td style="text-align:center"><input type="checkbox" ${p.proficient?'checked':''} onchange="toggleSave('${a}',this.checked)"></td><td class="save-name" onclick="rollSave('${a}')">${ABILITY_NAMES[a]}</td><td class="save-addmod"><input type="number" id="save-add-${a}" value="${am}" placeholder="0" oninput="updateSaveAddMod('${a}',this.value)" onchange="updateSaveAddMod('${a}',this.value)"></td><td class="save-total" id="save-total-${a}">${signedNumber(val)}</td></tr>`;}).join('');
+      const savesHTML=ABILITIES.map(a=>{const p=c.saves[a]||{},val=saveBonus(c,a),am=(c.saveAddMods||{})[a]||'';return `<tr><td style="text-align:center"><input type="checkbox" ${p.proficient?'checked':''} onchange="toggleSave('${a}',this.checked)"></td><td class="save-name" onclick="rollSave('${a}')">${ABILITY_NAMES[a]}</td><td class="save-addmod"><button onclick="adjustSaveMod('${a}',-1)">-</button><input type="number" id="save-add-${a}" value="${am}" placeholder="0" oninput="updateSaveAddMod('${a}',this.value)" onchange="updateSaveAddMod('${a}',this.value)"><button onclick="adjustSaveMod('${a}',1)">+</button></td><td class="save-total" id="save-total-${a}">${signedNumber(val)}</td></tr>`;}).join('');
       const resourcesHTML=(c.resources||[]).map((r,i)=>`<div class="resource-card">
           <input type="text" value="${r.name||''}" placeholder="Resource name" onchange="updateResource(${i},'name',this.value)">
           <input type="number" value="${r.current||0}" onchange="updateResource(${i},'current',this.value)">
           <input type="number" value="${r.max||0}" onchange="updateResource(${i},'max',this.value)">
           <label style="display:flex;align-items:center;gap:3px;font-size:9px;color:var(--text-muted);white-space:nowrap;cursor:pointer;font-family:var(--font-title);" title="Restores on Short Rest">
-            <input type="checkbox" ${r.shortRest?'checked':''} onchange="updateResource(${i},'shortRest',this.checked)" style="accent-color:#4a9adc;width:12px;height:12px;"> SR
+            <input type="checkbox" ${r.shortRest?'checked':''} onchange="updateResource(${i},'shortRest',this.checked)" style="accent-color:var(--gold);width:12px;height:12px;"> SR
           </label>
           <button class="icon-btn remove" onclick="showRemoveResourceConfirm(${i})">X</button>
         </div>`).join('');
@@ -1396,7 +1434,7 @@ ${buildCustomSelect('multiclass',['None','Barbarian','Bard','Cleric','Druid','Fi
               <button onclick="adjustAdditionalInit(1)" style="width:18px;height:18px;font-size:11px;line-height:18px;">+</button>
             </div>
           </div>
-          <div class="badge"><label>Speed (ft)</label><input type="number" value="${c.speed||30}" onchange="fieldChange('speed',parseInt(this.value))"></div>
+          <div class="badge"><label>Speed (ft)</label><input type="number" value="${c.speed||30}" onchange="fieldChange('speed',parseInt(this.value))" style="color:var(--gold);font-family:var(--font-title);font-weight:bold;font-size:15px;"></div>
           <div class="badge"><label>Prof Bonus</label><div class="badge-val">${signedNumber(prof)}</div></div>
           <div class="inspiration-btn ${c.inspiration?'active':''}" onclick="toggleInspiration()"><label>Inspiration</label><div class="insp-icon">${c.inspiration?'ON':'OFF'}</div></div>
         </div>
@@ -1404,7 +1442,7 @@ ${buildCustomSelect('multiclass',['None','Barbarian','Bard','Cleric','Druid','Fi
         <div class="ac-section">
           <div class="ac-total-row"><div class="ac-total-box"><label>Total AC</label><div class="ac-total-val" id="ac-total-val">${acResult.total}</div></div><div class="ac-breakdown" id="ac-breakdown">${acResult.breakdown}</div></div>
           <div class="ac-formula-row"><label>Unarmored Formula</label>${hasArmor?'<span style="font-size:11px;color:var(--text-muted);font-style:italic;">Remove armor to change</span>':buildCustomSelect('ac-formula',[{value:'standard',label:'Standard (10+DEX)'},{value:'barbarian',label:'Barbarian (10+DEX+CON)'},{value:'monk',label:'Monk (10+DEX+WIS)'},{value:'manual',label:'Manual Override'}],c.acFormula||'standard',setACFormula)}</div>
-          ${isManual?`<div class="ac-formula-row"><label>Manual AC</label><input type="number" value="${c.acManual||10}" style="flex:0 0 70px;text-align:center;" onchange="setManualAC(this.value)"></div>`:''}
+          ${isManual?`<div class="ac-formula-row"><label>Manual AC</label><div class="hp-controls" style="flex:1;justify-content:flex-start;gap:4px;"><button onclick="adjustManualAC(-1)">-</button><input type="number" value="${c.acManual||10}" style="width:50px;text-align:center;background:var(--bg-surface);border:1px solid var(--border);color:var(--gold);border-radius:3px;font-size:15px;font-weight:bold;font-family:var(--font-title);padding:2px;" onchange="setManualAC(this.value)"><button onclick="adjustManualAC(1)">+</button></div></div>`:''}
           <div class="ac-slot"><div class="ac-slot-header"><span class="ac-slot-title">Armor Slot</span>${hasArmor?`<button class="danger small" onclick="unequipArmor()">Unequip</button>`:''}</div>${hasArmor?`<div class="ac-slot-name">${c.equippedArmor.name}</div><div style="font-size:10px;color:var(--text-muted);margin:3px 0;">${c.equippedArmor.armorCategory}${c.equippedArmor.strReq?` | STR ${c.equippedArmor.strReq} req`:''}${c.equippedArmor.stealthDisadvantage?' | Stealth Disadv.':''}</div><div class="ac-slot-fields"><label>Magic Bonus</label><input type="number" value="${c.equippedArmor.magicBonus||0}" min="0" max="10" oninput="updateArmorMagicBonus(false,this.value)" onchange="updateArmorMagicBonus(false,this.value)"></div>`:`<div class="ac-slot-empty">No armor equipped. Use Abilities &amp; Gear tab to equip.</div>`}</div>
           <div class="ac-slot"><div class="ac-slot-header"><span class="ac-slot-title">Shield Slot</span>${hasShield?`<button class="danger small" onclick="unequipShield()">Unequip</button>`:''}</div>${hasShield?`<div class="ac-slot-name">${c.equippedShield.name}</div><div class="ac-slot-fields"><label>Magic Bonus</label><input type="number" value="${c.equippedShield.magicBonus||0}" min="0" max="10" oninput="updateArmorMagicBonus(true,this.value)" onchange="updateArmorMagicBonus(true,this.value)"></div>`:`<div class="ac-slot-empty">No shield equipped.</div>`}</div>
         </div>
@@ -1430,7 +1468,7 @@ ${buildCustomSelect('multiclass',['None','Barbarian','Bard','Cleric','Druid','Fi
             <div class="hd-type-row">
               ${buildCustomSelect('hd-extra-type',[{value:'4',label:'d4'},{value:'6',label:'d6'},{value:'8',label:'d8'},{value:'10',label:'d10'},{value:'12',label:'d12'}],String(c.hdExtraType||8),function(v){fieldChange('hdExtraType',parseInt(v))})}
               <span style="font-size:10px;color:var(--text-muted);white-space:nowrap;">Total:</span>
-              <input type="number" min="0" value="${c.hdExtraCount||0}" style="width:44px;background:var(--bg-surface);border:1px solid var(--border);color:var(--text);border-radius:3px;font-size:12px;text-align:center;padding:2px;" onchange="fieldChange('hdExtraCount',parseInt(this.value)||0);renderTab()">
+              <input type="number" min="0" value="${c.hdExtraCount||0}" style="width:44px;background:var(--bg-surface);border:1px solid var(--border);color:var(--gold);border-radius:3px;font-size:12px;text-align:center;padding:2px;font-family:var(--font-title);font-weight:bold;" onchange="fieldChange('hdExtraCount',parseInt(this.value)||0);renderTab()">
             </div>
             <div class="hd-remaining">${hdxRem} / ${c.hdExtraCount||0} remaining</div>
             <div class="hd-controls"><button onclick="adjustHDUsed(true,1)">-</button><input type="number" value="${hdxRem}" readonly style="color:var(--gold);cursor:default;background:var(--bg-surface);border:1px solid var(--border);"><button onclick="adjustHDUsed(true,-1)">+</button></div>
@@ -1443,7 +1481,13 @@ ${buildCustomSelect('multiclass',['None','Barbarian','Bard','Cleric','Druid','Fi
           <tbody>${savesHTML}</tbody>
         </table>
         <div class="section-title">Custom Resources</div>
-        <div style="display:grid;grid-template-columns:1fr 50px 50px 28px;gap:4px;margin-bottom:4px;"><span style="font-size:9px;color:var(--gold-dim);font-family:var(--font-title);letter-spacing:1px;">Name</span><span style="font-size:9px;color:var(--gold-dim);font-family:var(--font-title);text-align:center;">Cur</span><span style="font-size:9px;color:var(--gold-dim);font-family:var(--font-title);text-align:center;">Max</span><span></span></div>
+        <div style="display:grid;grid-template-columns:1fr 50px 50px auto 28px;gap:6px;margin-bottom:4px;margin-right:30px;">
+          <span style="font-size:9px;color:var(--gold-dim);font-family:var(--font-title);letter-spacing:1px;">Name</span>
+          <span style="font-size:9px;color:var(--gold-dim);font-family:var(--font-title);text-align:center;margin-left:-5px;">Cur</span>
+          <span style="font-size:9px;color:var(--gold-dim);font-family:var(--font-title);text-align:center;margin-left:-5px;">Max</span>
+          <span style="font-size:9px;color:var(--gold-dim);font-family:var(--font-title);text-align:center;">SR</span>
+          <span></span>
+        </div>
         <div id="resources-list">${resourcesHTML}</div>
         <button class="secondary small" onclick="addResource()">+ Add Resource</button>
         <div class="section-title">Global Damage Modifiers</div>
@@ -1486,10 +1530,15 @@ ${buildCustomSelect('multiclass',['None','Barbarian','Bard','Cleric','Druid','Fi
       } else if(slotType!=='none'){
         const slots=c.spellSlots||[];
         const levelNames=['1st','2nd','3rd','4th','5th','6th','7th','8th','9th'];
+        const autoSlots = getSlotTable(c.charClass, c.level) || Array(9).fill(0);
         const slotRows=slots.map((sl,i)=>{
-          if(!sl||sl.max===0)return '';
+          if(!sl) return '';
+          // Hide if class table says 0 for this level AND player hasn't manually added slots
+          const tableMax = autoSlots[i] || 0;
+          const manuallyAdded = sl.max > 0 && tableMax === 0;
+          if(tableMax === 0 && !manuallyAdded) return '';
           const cur=sl.current||0,max=sl.max||0;
-          const pips=Array(max).fill(0).map((_,j)=>`<div class="slot-pip ${j>=cur?'used':''}" onclick="toggleSpellSlot(${i},${j})"></div>`).join('');
+          const pips=max>0?Array(max).fill(0).map((_,j)=>`<div class="slot-pip ${j>=cur?'used':''}" onclick="toggleSpellSlot(${i},${j})"></div>`).join(''):'<span style="font-size:10px;color:var(--text-dim);font-style:italic;">No slots</span>';
           return `<div class="slot-row"><span class="slot-label">${levelNames[i]}</span><div class="slot-pips">${pips}</div><div class="slot-max-controls"><button onclick="adjustSlotMax(${i},-1)">-</button><input class="slot-max-input" type="number" min="0" max="9" value="${max}" onchange="updateSlotMax(${i},this.value)"><button onclick="adjustSlotMax(${i},1)">+</button></div></div>`;
         }).join('');
         slotsHTML=`<div class="slot-section">${slotRows||'<div style="color:#666;font-size:11px;">No spell slots at this level.</div>'}</div>`;
@@ -1635,22 +1684,59 @@ ${buildCustomSelect('multiclass',['None','Barbarian','Bard','Cleric','Druid','Fi
       if(isRitual)tags.push(`<span class="spell-tag ritual">Ritual</span>`);
       if(hasAtk)tags.push(`<span class="spell-tag attack">Attack Roll</span>`);
       if(hasDC)tags.push(`<span class="spell-tag save">Save: ${sp.dcType}</span>`);
-      return `<div class="spell-card${isActiveConc?' conc-active':''}" id="prep-card-${sp.index}">
-        <div class="spell-card-header">
-          <div>
-            <div class="spell-card-name" onclick="expandPreparedSpell('${sp.index}',${level})">${sp.name}</div>
-            <div class="spell-card-school">${sp.school||''} ${level===0?'cantrip':`level ${level}`}</div>
+      const bodyId=`prep-body-${sp.index}`;
+      const schoolLine=`${sp.school||''} ${level===0?'cantrip':'level '+level}`.trim();
+      // Compact tag line for collapsed view
+      const tagLine=tags.length?` &nbsp;${tags.map(t=>t.replace(/class="spell-tag [^"]*"/,'style="font-size:9px;color:var(--text-muted);"')).join(' ')}`:''
+      return `<div class="spell-card${isActiveConc?' conc-active':''}" id="prep-card-${sp.index}" style="padding:6px 10px;margin-bottom:4px;">
+        <div style="display:flex;align-items:center;gap:8px;cursor:pointer;" onclick="togglePrepCardBody('${bodyId}','${sp.index}',${level})">
+          <span style="font-size:9px;font-weight:bold;color:var(--gold-pale);font-family:var(--font-title);flex:1;">${sp.name}</span>
+          <span style="font-size:10px;color:var(--text-muted);">${schoolLine}</span>
+          ${isConc?'<span style="font-size:9px;color:var(--gold-bright);font-weight:bold;">[C]</span>':''}
+          ${isRitual?'<span style="font-size:9px;color:var(--gold-dim);">[R]</span>':''}
+          <span style="font-size:10px;color:var(--text-dim);" id="chev-${bodyId}">v</span>
+        </div>
+        <div id="${bodyId}" style="display:none;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
+          ${tags.length?`<div class="spell-card-tags" style="margin-bottom:6px;">${tags.join('')}</div>`:''}
+          ${sp.castingTime?`<div class="spell-card-stats"><div>Casting Time: <span>${sp.castingTime}</span></div><div>Range: <span>${sp.range||''}</span></div><div>Components: <span>${sp.components||''}</span></div><div>Duration: <span>${sp.duration||''}</span></div></div>`:'<div style="font-size:10px;color:var(--text-dim);font-style:italic;margin-bottom:4px;">Click to load full details</div>'}
+          ${sp.description?`<div class="spell-card-desc expanded" style="max-height:none;" id="prep-desc-${sp.index}">${sp.description}</div>`:''}
+          ${sp.higherLevel?`<div class="spell-card-higher expanded" id="prep-higher-${sp.index}">At Higher Levels: ${sp.higherLevel}</div>`:''}
+          <div class="spell-card-footer" style="margin-top:8px;">
+            <button class="spell-btn" onclick="castSpell('${sp.index}',${level})">Cast</button>
+            ${hasDmg?`<button class="spell-dmg-btn" onclick="rollSpellDamage('${sp.index}',${level})">Damage</button>`:''}
           </div>
         </div>
-        ${tags.length?`<div class="spell-card-tags">${tags.join('')}</div>`:''}
-        ${sp.castingTime?`<div class="spell-card-stats"><div>Casting Time: <span>${sp.castingTime}</span></div><div>Range: <span>${sp.range||''}</span></div><div>Components: <span>${sp.components||''}</span></div><div>Duration: <span>${sp.duration||''}</span></div></div>`:`<div style="font-size:10px;color:#666;font-style:italic;margin-bottom:4px;">Click name to load details</div>`}
-        ${sp.description?`<div class="spell-card-desc" id="prep-desc-${sp.index}">${sp.description.substring(0,200)}${sp.description.length>200?'...':''}</div>`:''}
-        ${sp.higherLevel?`<div class="spell-card-higher" id="prep-higher-${sp.index}">At Higher Levels: ${sp.higherLevel}</div>`:''}
-        <div class="spell-card-footer">
-          <button class="spell-btn" onclick="castSpell('${sp.index}',${level})">Cast</button>
-          ${hasDmg?`<button class="spell-dmg-btn" onclick="rollSpellDamage('${sp.index}',${level})">Damage</button>`:''}
-        </div>
       </div>`;
+    }
+
+    function togglePrepCardBody(bodyId, spellIndex, level) {
+      const body = document.getElementById(bodyId);
+      const chev = document.getElementById('chev-' + bodyId);
+      if (!body) return;
+      const isOpen = body.style.display !== 'none';
+      if (isOpen) {
+        body.style.display = 'none';
+        if (chev) chev.textContent = 'v';
+      } else {
+        // Load full spell data if not yet loaded
+        const c = char();
+        const spellData = (c.knownSpells[level]||[]).find(s=>s.index===spellIndex);
+        if (spellData && !spellData.castingTime) {
+          spellFetch(spellIndex).then(apiSpell => {
+            if (!apiSpell) return;
+            const sp = parseSpell(apiSpell);
+            const idx = (c.knownSpells[level]||[]).findIndex(s=>s.index===spellIndex);
+            if (idx !== -1) { c.knownSpells[level][idx] = sp; saveData(); }
+            // Update body content
+            const descEl = document.getElementById('prep-desc-' + spellIndex);
+            if (descEl) descEl.textContent = sp.description || '';
+            const higherEl = document.getElementById('prep-higher-' + spellIndex);
+            if (higherEl && sp.higherLevel) { higherEl.textContent = 'At Higher Levels: ' + sp.higherLevel; higherEl.style.display = 'block'; }
+          });
+        }
+        body.style.display = 'block';
+        if (chev) chev.textContent = '^';
+      }
     }
 
     async function expandPreparedSpell(index,level){
@@ -1857,27 +1943,112 @@ ${buildCustomSelect('multiclass',['None','Barbarian','Bard','Cleric','Druid','Fi
       if(tracker){tracker.className='conc-tracker empty';tracker.innerHTML=`<span class="conc-label">Concentration</span><span class="conc-none">Not concentrating</span>`;}
     }
 
-    async function rollSpellDamage(index,level){
-      const c=char();
-      const apiSpell=await spellFetch(index);
-      if(!apiSpell)return;
-      const sp=parseSpell(apiSpell);
-      let damageDice='';
-      if(sp.damageDice){
-        const keys=Object.keys(sp.damageDice).map(Number).sort((a,b)=>a-b);
-        const applicableKey=keys.filter(k=>k<=level).pop();
-        damageDice=applicableKey?sp.damageDice[applicableKey]:(keys[0]?sp.damageDice[keys[0]]:'');
+    async function rollSpellDamage(index, level) {
+      const c = char();
+      const apiSpell = await spellFetch(index);
+      if (!apiSpell) return;
+      const sp = parseSpell(apiSpell);
+
+      // Check if spell has scaling damage/healing data
+      const hasDiceBySlot = sp.damageDice && Object.keys(sp.damageDice).length > 1;
+      const healBySlot = apiSpell.heal_at_slot_level && Object.keys(apiSpell.heal_at_slot_level).length > 1;
+
+      if (!hasDiceBySlot && !healBySlot) {
+        // No upcast data — just roll at base level
+        doSpellDamageRoll(sp, apiSpell, level);
+        return;
       }
-      if(!damageDice&&sp.damage)damageDice=sp.damage;
-      if(!damageDice){toChat(`${sp.name}: No damage dice found.`);return;}
-      try{
-        const dr=parseDiceRoll(damageDice);
-        const dmgType=sp.damage||'';
-        const msg=`${sp.name} Damage: ${dr.total} (${damageDice}) ${dmgType}`;
-        const el=document.getElementById('last-roll');
-        if(el){el.textContent=msg;el.className='last-roll-display normal';}
+
+      // Build list of available slot levels (base level through 9, with slots remaining)
+      const levelNames = ['Cantrip','1st','2nd','3rd','4th','5th','6th','7th','8th','9th'];
+      const availableSlots = [];
+
+      // Always include base level (cantrips don't use slots)
+      if (level === 0) {
+        doSpellDamageRoll(sp, apiSpell, level);
+        return;
+      }
+
+      for (let i = level; i <= 9; i++) {
+        const sl = c.spellSlots && c.spellSlots[i - 1];
+        const pact = c.pactSlots;
+        const hasSlotsAtLevel = (sl && sl.current > 0) ||
+          (pact && pact.current > 0 && pact.slotLevel === i);
+        if (hasSlotsAtLevel) availableSlots.push(i);
+      }
+
+      if (!availableSlots.length) {
+        toChat(`${sp.name}: No spell slots available at ${levelNames[level]} level or higher.`);
+        return;
+      }
+
+      if (availableSlots.length === 1) {
+        // Only one option — no need to ask
+        doSpellDamageRoll(sp, apiSpell, availableSlots[0]);
+        return;
+      }
+
+      // Show slot picker inline near the damage button
+      const pickerId = 'upcast-picker-' + index;
+      const existing = document.getElementById(pickerId);
+      if (existing) { existing.remove(); return; }
+
+      const picker = document.createElement('div');
+      picker.id = pickerId;
+      picker.style.cssText = 'background:var(--bg-raised);border:1px solid var(--border-gold);border-radius:4px;padding:8px 10px;margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;';
+      picker.innerHTML = `<span style="font-size:10px;color:var(--gold-dim);font-family:var(--font-title);letter-spacing:1px;text-transform:uppercase;">Cast at level:</span>` +
+        availableSlots.map(i =>
+          `<button class="spell-btn" style="padding:4px 10px;font-size:11px;" onclick="pickUpcastLevel('${index}',${i},'${pickerId}')">${levelNames[i]}</button>`
+        ).join('') +
+        `<button class="cancel-btn" style="padding:4px 8px;font-size:11px;" onclick="document.getElementById('${pickerId}').remove()">Cancel</button>`;
+
+      // Insert after the damage button's parent footer
+      const dmgBtn = document.querySelector(`button[onclick="rollSpellDamage('${index}',${level})"]`);
+      if (dmgBtn) dmgBtn.closest('.spell-card-footer,.roll-buttons').after(picker);
+      else document.getElementById('spells-content')?.appendChild(picker);
+    }
+
+    async function pickUpcastLevel(index, slotLevel, pickerId) {
+      const el = document.getElementById(pickerId);
+      if (el) el.remove();
+      const apiSpell = await spellFetch(index);
+      if (!apiSpell) return;
+      const sp = parseSpell(apiSpell);
+      doSpellDamageRoll(sp, apiSpell, slotLevel);
+    }
+
+    function doSpellDamageRoll(sp, apiSpell, slotLevel) {
+      const levelNames = ['cantrip','1st','2nd','3rd','4th','5th','6th','7th','8th','9th'];
+      let damageDice = '';
+      let isHealing = false;
+
+      // Check damage_at_slot_level
+      if (sp.damageDice) {
+        const keys = Object.keys(sp.damageDice).map(Number).sort((a,b) => a-b);
+        const applicableKey = keys.filter(k => k <= slotLevel).pop();
+        damageDice = applicableKey ? sp.damageDice[applicableKey] : (keys[0] ? sp.damageDice[keys[0]] : '');
+      }
+
+      // Check heal_at_slot_level
+      if (!damageDice && apiSpell.heal_at_slot_level) {
+        const keys = Object.keys(apiSpell.heal_at_slot_level).map(Number).sort((a,b) => a-b);
+        const applicableKey = keys.filter(k => k <= slotLevel).pop();
+        damageDice = applicableKey ? apiSpell.heal_at_slot_level[applicableKey] : (keys[0] ? apiSpell.heal_at_slot_level[keys[0]] : '');
+        isHealing = true;
+      }
+
+      if (!damageDice && sp.damage) damageDice = sp.damage;
+      if (!damageDice) { toChat(`${sp.name}: No damage dice found.`); return; }
+
+      try {
+        const dr = parseDiceRoll(damageDice);
+        const slotLabel = slotLevel > 0 ? ` (${levelNames[slotLevel]} level slot)` : '';
+        const typeLabel = isHealing ? 'Healing' : (sp.damage || 'damage');
+        const msg = `${sp.name}${slotLabel}: ${dr.total} (${damageDice}) ${typeLabel}`;
+        const el = document.getElementById('last-roll');
+        if (el) { el.textContent = msg; el.className = 'last-roll-display normal'; }
         toChat(msg);
-      } catch(e){toChat(`${sp.name}: Damage roll - ${damageDice}`);}
+      } catch(e) { toChat(`${sp.name}: Damage roll - ${damageDice}`); }
     }
 
     function toggleSpellSlot(level,pipIndex){
@@ -1959,8 +2130,10 @@ ${buildCustomSelect('multiclass',['None','Barbarian','Bard','Cleric','Druid','Fi
     function toggleInspiration(){char().inspiration=!char().inspiration;saveData();renderTab();}
     function toggleSave(a,checked){if(!char().saves[a])char().saves[a]={};char().saves[a].proficient=checked;saveData();renderTab();}
     function updateSaveAddMod(a,v){if(!char().saveAddMods)char().saveAddMods={};char().saveAddMods[a]=parseInt(v)||0;saveData();const el=document.getElementById('save-total-'+a);if(el)el.textContent=signedNumber(saveBonus(char(),a));}
+    function adjustSaveMod(a,d){if(!char().saveAddMods)char().saveAddMods={};char().saveAddMods[a]=(char().saveAddMods[a]||0)+d;saveData();const inp=document.getElementById('save-add-'+a);if(inp)inp.value=char().saveAddMods[a];const el=document.getElementById('save-total-'+a);if(el)el.textContent=signedNumber(saveBonus(char(),a));}
     function toggleSkill(sn,type,checked){if(!char().skillProfs)char().skillProfs={};if(!char().skillProfs[sn])char().skillProfs[sn]={};char().skillProfs[sn][type]=checked;saveData();renderTab();}
     function updateSkillAddMod(sn,v){if(!char().skillAddMods)char().skillAddMods={};char().skillAddMods[sn]=parseInt(v)||0;saveData();const el=document.getElementById('skill-total-'+sn.replace(/\s+/g,'-'));if(el)el.textContent=signedNumber(skillBonus(char(),sn));}
+    function adjustSkillMod(sn,d){if(!char().skillAddMods)char().skillAddMods={};const cur=char().skillAddMods[sn]||0;char().skillAddMods[sn]=cur+d;saveData();const sid=sn.replace(/\s+/g,'-');const inp=document.getElementById('skill-add-'+sid);if(inp)inp.value=char().skillAddMods[sn];const el=document.getElementById('skill-total-'+sid);if(el)el.textContent=signedNumber(skillBonus(char(),sn));}
     function postToolProfsToChat(){const t=char().toolProfs;if(t&&t.trim())toChat(`${char().name} - Tool Proficiencies: ${t}`);}
     function postWeaponProfsToChat(){const t=char().weaponProfs;if(t&&t.trim())toChat(`${char().name} - Weapon Proficiencies: ${t}`);}
     function postArmorProfsToChat(){const t=char().armorProfs;if(t&&t.trim())toChat(`${char().name} - Armor Proficiencies: ${t}`);}
@@ -2059,7 +2232,9 @@ ${buildCustomSelect('multiclass',['None','Barbarian','Bard','Cleric','Druid','Fi
       const dexMod=Math.floor((abilities.dex-10)/2),conMod=Math.floor((abilities.con-10)/2),wisMod=Math.floor((abilities.wis-10)/2);
       let startingAC=10+dexMod;if(acFormula==='barbarian')startingAC+=conMod;if(acFormula==='monk')startingAC+=wisMod;
       characters.push(newCharTemplate({name,charClass,subclass:'',level:parseInt(document.getElementById('f-level').value)||1,race:document.getElementById('f-race').value,subrace:'',creatureType:document.getElementById('f-type').value||'Humanoid',hpMax:parseInt(document.getElementById('f-hp').value)||10,ac:startingAC,speed:parseInt(document.getElementById('f-speed').value)||30,abilities}));
-      activeIndex=characters.length-1;activeTab='info';saveData();showSheet();
+      activeIndex=characters.length-1;activeTab='info';
+      // Auto-set saving throw proficiencies from API then show sheet
+      applyClassSaves(char(), charClass).then(()=>{saveData();showSheet();});
     }
   </script>
 </body>
