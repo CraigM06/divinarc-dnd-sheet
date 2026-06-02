@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 {
   "manifestVersion": 1,
   "name": "D&D 5e Character Sheet (DivineArc)",
@@ -15,4 +16,23 @@
   "interop": {
     "id": "dnd-5e-sheet"
   }
+=======
+{
+  "manifestVersion": 1,
+  "name": "D&D 5e Character Sheet (DivineArc)",
+  "summary": "A full D&D 5e character sheet for TaleSpire. Tracks abilities, skills, combat stats, spells, inventory, feats, and more.",
+  "entryPoint": "/index.html",
+  "api": {
+    "version": "0.1",
+    "initTimeout": 10,
+    "subscriptions": {
+      "symbiote": {
+        "onStateChangeEvent": "handleSymbioteStateChange"
+      }
+    }
+  },
+  "interop": {
+    "id": "dnd-5e-sheet"
+  }
+>>>>>>> 51b88b7c7f214c7f2a2b85aed4162d05f47543ec
 }
